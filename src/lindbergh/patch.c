@@ -1768,6 +1768,10 @@ int initPatch()
             if (getConfig()->emulateIDCardReader)
             {
                 patchMemoryFromString(0x0828471a, "889b9b"); // RealCard --> FileCard 089e5144
+                // The card object is allocated for cRealCardIF (new 0x34), but cFileCardIF's file
+                // jobs (createInterimCardFile, readFile) use this+0x30..0x44: grow it to 0x80 so
+                // they stop overwriting the next heap object (the cUi instance).
+                patchMemoryFromString(0x082846cc, "80");
                 patchMemoryFromString(0x081ce9a3, "eb");     // Fixes crash in findCardFiles
                 patchMemoryFromString((size_t)findStaticFnAddr("_ZN11cFileCardIF9emulationEv") + 0x21, "74");
                 detourFunction((size_t)findStaticFnAddr("_ZN11_sInterface10checkTrgOnENS_11PORT_NUMBEREm"), checkTrgOn);
