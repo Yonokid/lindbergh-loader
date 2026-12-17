@@ -7,9 +7,10 @@ LDFLAGS = -m32 -Wl,-z,defs -rdynamic -static-libgcc -lc -ldl -lGL -lglut -lX11 -
 BUILD = build
 
 # libsegaapi links FAudio statically, so it needs a 32-bit, position-independent build of it
-# (a distribution's libFAudio.a usually is not). It is built from the source that
-# scripts/appimage/build-deps.sh fetches.
-FAUDIO_SRC ?= scripts/appimage/build-deps/FAudio
+# (a distribution's libFAudio.a usually is not). Its source is cloned when missing. FAudio
+# before 26.07 does not flush source buffers, which makes the games replay old sounds.
+FAUDIO_VERSION = 26.12
+FAUDIO_SRC ?= src/libsegaapi/FAudio
 FAUDIO_BUILD = src/libsegaapi/faudio-build
 FAUDIO_LIB = $(FAUDIO_BUILD)/libFAudio.a
 
@@ -50,7 +51,7 @@ libsegaapi.so: src/libsegaapi/libsegaapi.c src/libsegaapi/libsegaapi.h $(FAUDIO_
 		-L$(FAUDIO_BUILD) -Wl,-Bstatic -lFAudio -Wl,-Bdynamic -L/app/lib32 -lSDL3 -lm
 
 $(FAUDIO_LIB):
-	@test -f $(FAUDIO_SRC)/CMakeLists.txt || { echo "FAudio source not found in $(FAUDIO_SRC): run scripts/appimage/build-deps.sh or set FAUDIO_SRC"; exit 1; }
+	test -f $(FAUDIO_SRC)/CMakeLists.txt || git clone --depth 1 --branch $(FAUDIO_VERSION) https://github.com/FNA-XNA/FAudio.git $(FAUDIO_SRC)
 	cmake -S $(FAUDIO_SRC) -B $(FAUDIO_BUILD) -DCMAKE_C_FLAGS=-m32 -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON
 	cmake --build $(FAUDIO_BUILD) --target FAudio-static
 

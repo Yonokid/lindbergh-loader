@@ -16,3 +16,4 @@ src/lindbergh/*.d
 src/lindbergh/shaderWork/*.d
 src/libsegaapi/faudio-build/
 src/libkswapapi/*.d
+src/libsegaapi/FAudio/
