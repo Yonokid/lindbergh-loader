@@ -188,6 +188,8 @@ in_addr_t inet_addr(const char *cp)
     return _inet_addr(cp);
 }
 
+// glibc 2.43+ makes strstr a const-preserving macro; this hook is the real function.
+#undef strstr
 char *strstr(const char *haystack, const char *needle)
 {
     char *(*_strstr)(const char *__haystack, const char *__needle) = dlsym(RTLD_NEXT, "strstr");

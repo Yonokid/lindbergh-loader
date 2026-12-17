@@ -1183,7 +1183,7 @@ void loadGlobalConfig(const IniConfig *ini)
             else
             {
                 // Handle generic keys and other settings
-                char *deadzonePos = strstr(key, "_DeadZone");
+                char *deadzonePos = (char *)strstr(key, "_DeadZone");
                 if (deadzonePos != NULL)
                 {
                     // Generic key found (e.g., "Steer_DeadZone")

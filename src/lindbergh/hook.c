@@ -762,7 +762,7 @@ FILE *fopen(const char *restrict pathname, const char *restrict mode)
     }
 
     char *newPathname;
-    if ((newPathname = strstr(pathname, "/home/disk0")) != NULL)
+    if ((newPathname = (char *)strstr(pathname, "/home/disk0")) != NULL)
     {
         memmove(newPathname + 2, newPathname + 11, strlen(newPathname + 11) + 1);
         memcpy(newPathname, "..", 2);
@@ -770,7 +770,7 @@ FILE *fopen(const char *restrict pathname, const char *restrict mode)
     }
 
     // Fix for Outrun high scores
-    if ((newPathname = strstr(pathname, "/home/disk1")) != NULL && (gGrp == GROUP_OUTRUN || gGrp == GROUP_OUTRUN_TEST))
+    if ((newPathname = (char *)strstr(pathname, "/home/disk1")) != NULL && (gGrp == GROUP_OUTRUN || gGrp == GROUP_OUTRUN_TEST))
     {
         pathname = newPathname + 12;
     }
