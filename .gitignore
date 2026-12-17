@@ -12,3 +12,7 @@ src/libxdiff/*.a
 src/libkswapapi/*.o
 src/libsegaapi/*.o
 /.vs
+src/lindbergh/*.d
+src/lindbergh/shaderWork/*.d
+src/libsegaapi/faudio-build/
+src/libkswapapi/*.d
