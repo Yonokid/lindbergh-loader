@@ -52,6 +52,8 @@ typedef struct Buffer
     // Where the next Play starts, in bytes. Games sharing one big sound bank between voices
     // (ID5) pick each effect with it; ignoring it played the bank from 0 up to the effect.
     unsigned int playPosition;
+    // The voice's SamplesPlayed when the buffer was last submitted from playPosition.
+    uint64_t submittedSamples;
 
     OutputFormat outputFormat;
     int updateOutputFormat;
@@ -272,6 +274,7 @@ static void processSends(Buffer *buffer)
 }
 
 static int submitBuffer(Buffer *buffer);
+static void updatePlaying(Buffer *buffer);
 
 int SEGAAPI_Play(void *hHandle)
 {
@@ -602,7 +605,10 @@ int SEGAAPI_SetPlaybackPosition(void *hHandle, unsigned int dwPlaybackPos)
     if (dwPlaybackPos != 0)
     {
         if (SEGAAPI_GetPlaybackStatus(hHandle) == PLAYBACK_STATUS_ACTIVE)
-            SEGAAPI_UpdateBuffer(hHandle, -1, -1);
+        {
+            submitBuffer(buffer);
+            FAudioSourceVoice_Start(buffer->fAudioSourceVoice, 0, FAUDIO_COMMIT_NOW);
+        }
         return SEGA_SUCCESS;
     }
 
@@ -655,6 +661,7 @@ int SEGAAPI_SetPlaybackPosition(void *hHandle, unsigned int dwPlaybackPos)
 
     FAudio_CreateSourceVoice(fAudio, &buffer->fAudioSourceVoice, &buffer->fAudioFormat, 0, FAUDIO_MAX_FREQ_RATIO,
                              (FAudioVoiceCallback *)buffer->fAudioVoiceCallback, NULL, NULL);
+    buffer->submittedSamples = 0;
 
     if (status == 1)
     {
@@ -666,19 +673,28 @@ int SEGAAPI_SetPlaybackPosition(void *hHandle, unsigned int dwPlaybackPos)
     return SEGA_SUCCESS;
 }
 
+/// The byte the voice is playing: SamplesPlayed counts from the voice's creation, so count
+/// from the last submit, and wrap inside the loop once past its end.
+static unsigned int currentPosition(Buffer *buffer)
+{
+    FAudioVoiceState fAudioVoiceState;
+    FAudioSourceVoice_GetState(buffer->fAudioSourceVoice, &fAudioVoiceState, 0);
+
+    uint64_t bytesPlayed = (fAudioVoiceState.SamplesPlayed - buffer->submittedSamples) * buffer->fAudioFormat.nChannels *
+                           (buffer->fAudioFormat.wBitsPerSample / 8);
+    uint64_t position = buffer->playPosition + bytesPlayed;
+
+    if (buffer->bDoContinuousLooping && buffer->endLoop > buffer->startLoop && position >= buffer->endLoop)
+        position = buffer->startLoop + (position - buffer->endLoop) % (buffer->endLoop - buffer->startLoop);
+
+    return (unsigned int)(position % buffer->size);
+}
+
 unsigned int SEGAAPI_GetPlaybackPosition(void *hHandle)
 {
     HANDLE_CHECK(hHandle, 0);
 
-    Buffer *buffer = (Buffer *)hHandle;
-
-    FAudioVoiceState fAudioVoiceState;
-    FAudioSourceVoice_GetState(buffer->fAudioSourceVoice, &fAudioVoiceState, 0);
-
-    unsigned int bytesPlayed =
-        fAudioVoiceState.SamplesPlayed * buffer->fAudioFormat.nChannels * (buffer->fAudioFormat.wBitsPerSample / 8);
-
-    return (buffer->playPosition + bytesPlayed) % buffer->size;
+    return currentPosition((Buffer *)hHandle);
 }
 
 int SEGAAPI_SetNotificationFrequency(void *hHandle, unsigned int dwFrameCount)
@@ -707,7 +723,7 @@ int SEGAAPI_SetStartLoopOffset(void *hHandle, unsigned int dwOffset)
 
     buffer->startLoop = dwOffset;
 
-    SEGAAPI_UpdateBuffer(hHandle, -1, -1);
+    updatePlaying(buffer);
 
     return SEGA_SUCCESS;
 }
@@ -729,7 +745,7 @@ int SEGAAPI_SetEndLoopOffset(void *hHandle, unsigned int dwOffset)
 
     buffer->endLoop = dwOffset;
 
-    SEGAAPI_UpdateBuffer(hHandle, -1, -1);
+    updatePlaying(buffer);
 
     return SEGA_SUCCESS;
 }
@@ -751,7 +767,7 @@ int SEGAAPI_SetEndOffset(void *hHandle, unsigned int dwOffset)
 
     buffer->endOffset = dwOffset;
 
-    SEGAAPI_UpdateBuffer(hHandle, -1, -1);
+    updatePlaying(buffer);
 
     return SEGA_SUCCESS;
 }
@@ -773,7 +789,7 @@ int SEGAAPI_SetLoopState(void *hHandle, int bDoContinuousLooping)
 
     buffer->bDoContinuousLooping = bDoContinuousLooping;
 
-    SEGAAPI_UpdateBuffer(hHandle, -1, -1);
+    updatePlaying(buffer);
 
     return SEGA_SUCCESS;
 }
@@ -791,13 +807,30 @@ int SEGAAPI_UpdateBuffer(void *hHandle, unsigned int dwStartOffset, unsigned int
 {
     HANDLE_CHECK(hHandle, SEGA_ERROR_BAD_HANDLE);
 
-    // Only a playing buffer is resubmitted: a voice stays started after its sound ends, so
-    // submitting a stopped one (on every offset or loop change before the next Play) played
-    // the shared sound bank from its start, every effect in order. Play submits by itself.
-    if (SEGAAPI_GetPlaybackStatus(hHandle) != PLAYBACK_STATUS_ACTIVE)
-        return SEGA_SUCCESS;
+    // The game calls this after writing into a buffer (every few milliseconds for streams).
+    // The voice reads the buffer's memory as it plays, so there is nothing to do.
+    return SEGA_SUCCESS;
+}
 
-    return submitBuffer((Buffer *)hHandle);
+/// Carries an offset or loop change into a playing buffer, from where it is. A stopped one
+/// takes it at its next Play (submitting it then would play the shared sound bank from its start).
+static void updatePlaying(Buffer *buffer)
+{
+    if (SEGAAPI_GetPlaybackStatus(buffer) != PLAYBACK_STATUS_ACTIVE)
+        return;
+
+    buffer->playPosition = currentPosition(buffer);
+
+    // Past a new end offset (the game sets it before the next effect's position): it has ended.
+    if (!buffer->bDoContinuousLooping && buffer->endOffset <= buffer->playPosition)
+    {
+        FAudioSourceVoice_Stop(buffer->fAudioSourceVoice, 0, FAUDIO_COMMIT_NOW);
+        FAudioSourceVoice_FlushSourceBuffers(buffer->fAudioSourceVoice);
+        return;
+    }
+
+    submitBuffer(buffer);
+    FAudioSourceVoice_Start(buffer->fAudioSourceVoice, 0, FAUDIO_COMMIT_NOW);
 }
 
 /// Queues the buffer's part to play (from the playback position, with its loop) on its voice.
@@ -810,7 +843,14 @@ static int submitBuffer(Buffer *buffer)
 
     pthread_mutex_lock(&fAudioMutex);
 
+    // Stop first: a flush keeps the buffer a started voice is playing, and the new one would
+    // play after it. Play and updatePlaying start it again.
+    FAudioSourceVoice_Stop(buffer->fAudioSourceVoice, 0, FAUDIO_COMMIT_NOW);
     FAudioSourceVoice_FlushSourceBuffers(buffer->fAudioSourceVoice);
+
+    FAudioVoiceState fAudioVoiceState;
+    FAudioSourceVoice_GetState(buffer->fAudioSourceVoice, &fAudioVoiceState, 0);
+    buffer->submittedSamples = fAudioVoiceState.SamplesPlayed;
 
     // memset(buffer->fAudioBuffer, 0, sizeof(FAudioBuffer));
 
@@ -995,6 +1035,7 @@ int SEGAAPI_CreateBuffer(BufferConfig *pConfig, BufferCallback pCallback, unsign
     pthread_mutex_lock(&fAudioMutex);
     FAudio_CreateSourceVoice(fAudio, &buffer->fAudioSourceVoice, &buffer->fAudioFormat, 0, FAUDIO_MAX_FREQ_RATIO,
                              (FAudioVoiceCallback *)buffer->fAudioVoiceCallback, NULL, NULL);
+    buffer->submittedSamples = 0;
     pthread_mutex_unlock(&fAudioMutex);
 
     memset(&buffer->fAudioBuffer, 0, sizeof(FAudioBuffer));
