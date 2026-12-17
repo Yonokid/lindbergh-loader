@@ -49,6 +49,9 @@ typedef struct Buffer
     unsigned int startLoop;
     unsigned int endLoop;
     unsigned int endOffset;
+    // Where the next Play starts, in bytes. Games sharing one big sound bank between voices
+    // (ID5) pick each effect with it; ignoring it played the bank from 0 up to the effect.
+    unsigned int playPosition;
 
     OutputFormat outputFormat;
     int updateOutputFormat;
@@ -268,6 +271,8 @@ static void processSends(Buffer *buffer)
                                     &matrix[i][0], FAUDIO_COMMIT_NOW);
 }
 
+static int submitBuffer(Buffer *buffer);
+
 int SEGAAPI_Play(void *hHandle)
 {
     HANDLE_CHECK(hHandle, SEGA_ERROR_BAD_HANDLE);
@@ -276,7 +281,7 @@ int SEGAAPI_Play(void *hHandle)
 
     processSends(buffer);
 
-    SEGAAPI_UpdateBuffer(buffer, -1, -1);
+    submitBuffer(buffer);
 
     buffer->playbackStatus = PLAYBACK_STATUS_ACTIVE;
 
@@ -591,10 +596,13 @@ int SEGAAPI_SetPlaybackPosition(void *hHandle, unsigned int dwPlaybackPos)
 
     Buffer *buffer = (Buffer *)hHandle;
 
+    buffer->playPosition = dwPlaybackPos;
+
+    // A position inside the buffer is used by the next Play (or by this one, if playing).
     if (dwPlaybackPos != 0)
     {
-        debug(1, "Error: This game is trying to set the playback position which is not yet supported set to %d.\n",
-              dwPlaybackPos);
+        if (SEGAAPI_GetPlaybackStatus(hHandle) == PLAYBACK_STATUS_ACTIVE)
+            SEGAAPI_UpdateBuffer(hHandle, -1, -1);
         return SEGA_SUCCESS;
     }
 
@@ -670,7 +678,7 @@ unsigned int SEGAAPI_GetPlaybackPosition(void *hHandle)
     unsigned int bytesPlayed =
         fAudioVoiceState.SamplesPlayed * buffer->fAudioFormat.nChannels * (buffer->fAudioFormat.wBitsPerSample / 8);
 
-    return bytesPlayed % buffer->size;
+    return (buffer->playPosition + bytesPlayed) % buffer->size;
 }
 
 int SEGAAPI_SetNotificationFrequency(void *hHandle, unsigned int dwFrameCount)
@@ -783,7 +791,18 @@ int SEGAAPI_UpdateBuffer(void *hHandle, unsigned int dwStartOffset, unsigned int
 {
     HANDLE_CHECK(hHandle, SEGA_ERROR_BAD_HANDLE);
 
-    Buffer *buffer = (Buffer *)hHandle;
+    // Only a playing buffer is resubmitted: a voice stays started after its sound ends, so
+    // submitting a stopped one (on every offset or loop change before the next Play) played
+    // the shared sound bank from its start, every effect in order. Play submits by itself.
+    if (SEGAAPI_GetPlaybackStatus(hHandle) != PLAYBACK_STATUS_ACTIVE)
+        return SEGA_SUCCESS;
+
+    return submitBuffer((Buffer *)hHandle);
+}
+
+/// Queues the buffer's part to play (from the playback position, with its loop) on its voice.
+static int submitBuffer(Buffer *buffer)
+{
 
     // Ignore the call if we're waiting to update the output format
     if (buffer->updateOutputFormat)
@@ -798,8 +817,14 @@ int SEGAAPI_UpdateBuffer(void *hHandle, unsigned int dwStartOffset, unsigned int
     buffer->fAudioBuffer.Flags = 0;
     buffer->fAudioBuffer.AudioBytes = buffer->size;
     buffer->fAudioBuffer.pAudioData = buffer->data;
-    buffer->fAudioBuffer.PlayBegin = bytesToSamples(buffer, buffer->startLoop);
-    buffer->fAudioBuffer.PlayLength = bytesToSamples(buffer, buffer->endOffset - buffer->startLoop);
+    // Play from the playback position to the end offset (an end at or before the position
+    // means the rest of the buffer).
+    unsigned int playEnd = buffer->endOffset > buffer->playPosition ? buffer->endOffset : buffer->size;
+    // FAudio refuses a loop that ends after the played part.
+    if (buffer->bDoContinuousLooping && buffer->endLoop > playEnd)
+        playEnd = buffer->endLoop;
+    buffer->fAudioBuffer.PlayBegin = bytesToSamples(buffer, buffer->playPosition);
+    buffer->fAudioBuffer.PlayLength = bytesToSamples(buffer, playEnd - buffer->playPosition);
     buffer->fAudioBuffer.LoopBegin = 0;
     buffer->fAudioBuffer.LoopLength = 0;
     buffer->fAudioBuffer.LoopCount = 0;
@@ -910,6 +935,7 @@ int SEGAAPI_CreateBuffer(BufferConfig *pConfig, BufferCallback pCallback, unsign
     HANDLE_CHECK(phHandle, SEGA_ERROR_BAD_HANDLE);
 
     Buffer *buffer = (Buffer *)malloc(sizeof(Buffer));
+    buffer->playPosition = 0;
 
     buffer->playbackStatus = PLAYBACK_STATUS_STOP;
     buffer->callback = pCallback;
