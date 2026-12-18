@@ -141,6 +141,9 @@ void createDefaultIni(const char *filePath)
     fprintf(file, "ID4_SHOP_TYPE = %d\n\n", defaults.id4ShopType);
     fprintf(file, "# Set to true to show the drift speed limit and acceleration penalties on screen (ID4)\n");
     fprintf(file, "ID_PENALTY_HUD = %s\n\n", defaults.idPenaltyHud ? "true" : "false");
+    fprintf(file, "# Set to true to share one ID4 card between Japan Rev A-D and Export (Japan card version, file\n");
+    fprintf(file, "# InidCrd000_ID4.crd in ID_CARDFOLDER). Rev G keeps its own card: it upgrades cards past the others.\n");
+    fprintf(file, "ID4_SHARED_CARD = %s\n\n", defaults.id4SharedCard ? "true" : "false");
     fprintf(file, "# Set to true to stay in the ID4 customize shop after a purchase, to buy more than one item\n");
     fprintf(file, "ID4_SHOP_MULTI_PURCHASE = %s\n\n", defaults.id4ShopMultiPurchase ? "true" : "false");
 

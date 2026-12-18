@@ -64,6 +64,17 @@ static void id4ExpShopType(size_t avatarCheck, size_t shop, size_t specUp)
         patchMemoryFromString(shop, "e952ffffff"); // Avatar slot in place of the shop
 }
 
+// ID4 export cards use version 0x4201 but the layout of Japan Rev A-D cards (0x4107): with ID4_SHARED_CARD the
+// export versions take and write 0x4107 too, in updateCardVersion, checkInterimCard, checkIssuedCard,
+// checkCardData and syncCardData (the version is the last 2 bytes of each instruction).
+static void id4ExpSharedCard(const size_t sites[6])
+{
+    if (!getConfig()->id4SharedCard)
+        return;
+    for (int i = 0; i < 6; i++)
+        patchMemoryFromString(sites[i] + 4, "0741");
+}
+
 int amDongleInit()
 {
     return 0;
@@ -806,6 +817,8 @@ int initPatch()
         break;
         case INITIALD_4_EXP_REVB:
         {
+            static const size_t sharedCard[6] = {0x08210bc4, 0x08210bcc, 0x08211154, 0x08211193, 0x08211979, 0x08211a3d};
+            id4ExpSharedCard(sharedCard);
             static const IdCarAddresses idCarExpB = {0x08145d6c, 10, 0x08798ca0, 0x08798ce0, 0x0879826c, 0x087982e4, 0xa28, 0x10a8, 0x378};
             startIdCar(&idCarExpB);
             if (config->id4ShopEveryPlay)
@@ -891,6 +904,8 @@ int initPatch()
         break;
         case INITIALD_4_EXP_REVC:
         {
+            static const size_t sharedCard[6] = {0x08210c74, 0x08210c7c, 0x08211204, 0x08211243, 0x08211a29, 0x08211aed};
+            id4ExpSharedCard(sharedCard);
             static const IdCarAddresses idCarExpC = {0x08145e4c, 10, 0x08798a20, 0x08798a60, 0x08797fec, 0x08798064, 0xa28, 0x10a8, 0x378};
             startIdCar(&idCarExpC); // cMoriCar::execMoriCar
             if (config->id4ShopEveryPlay)
@@ -977,6 +992,8 @@ int initPatch()
         break;
         case INITIALD_4_EXP_REVD:
         {
+            static const size_t sharedCard[6] = {0x08211d94, 0x08211d9c, 0x08212324, 0x08212363, 0x08212b49, 0x08212c0d};
+            id4ExpSharedCard(sharedCard);
             static const IdCarAddresses idCarExpD = {0x08146082, 10, 0x0879b180, 0x0879b1c0, 0x0879a680, 0x0879a704, 0xa4c, 0x10f0, 0x37c};
             startIdCar(&idCarExpD); // cMoriCar::execMoriCar
             if (config->id4ShopEveryPlay)

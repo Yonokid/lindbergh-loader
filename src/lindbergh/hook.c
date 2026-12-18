@@ -448,6 +448,15 @@ static bool idCardFolderUsed(void)
            (gGrp == GROUP_ID5 || gGrp == GROUP_ID4_EXP || gGrp == GROUP_ID4_JAP);
 }
 
+/// The name the card folder files of this game carry: its game ID, or ID4 for the versions sharing one card.
+const char *idCardSuffix(void)
+{
+    if (getConfig()->id4SharedCard && (gGrp == GROUP_ID4_EXP || (gGrp == GROUP_ID4_JAP && gId != INITIALD_4_REVG &&
+                                                                 gId != INITIALD_4_REVG_SERVERBOX)))
+        return "ID4";
+    return getConfig()->gameID;
+}
+
 static bool isIdCardName(const char *name)
 {
     return strncmp(name, "InidCrd", 7) == 0 || strncmp(name, "InidCard", 8) == 0;
@@ -461,7 +470,7 @@ static void idCardPath(const char *name, char *out, size_t size)
     const char *sep = folder[strlen(folder) - 1] == '/' ? "" : "/";
     const char *ext = strrchr(name, '.');
     int baseLen = ext ? (int)(ext - name) : (int)strlen(name);
-    snprintf(out, size, "%s%s%.*s_%s%s", folder, sep, baseLen, name, getConfig()->gameID, ext ? ext : "");
+    snprintf(out, size, "%s%s%.*s_%s%s", folder, sep, baseLen, name, idCardSuffix(), ext ? ext : "");
 }
 
 /// The card folder while the game lists it, to show it only its own cards.
@@ -481,7 +490,7 @@ struct dirent *readdir(DIR *dirp)
             return entry;
 
         char suffix[16];
-        snprintf(suffix, sizeof(suffix), "_%s", getConfig()->gameID);
+        snprintf(suffix, sizeof(suffix), "_%s", idCardSuffix());
         char *ext = strrchr(entry->d_name, '.');
         char *end = ext ? ext : entry->d_name + strlen(entry->d_name);
         size_t suffixLen = strlen(suffix);

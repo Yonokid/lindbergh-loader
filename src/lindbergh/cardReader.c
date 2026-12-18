@@ -5,6 +5,7 @@
 #include <unistd.h>
 
 #include "cardReader.h"
+#include "hook.h"
 #include "config.h"
 #include "flowControl.h"
 #include "log.h"
@@ -375,7 +376,7 @@ bool idCardFileExists(const char *folderPath, long expectedSize, bool twoDigits)
     for (int i = 0; i <= maxCards; ++i)
     {
         fmt = "%s%s";
-        snprintf(fileName, sizeof(fileName), cardFilename, i, getConfig()->gameID);
+        snprintf(fileName, sizeof(fileName), cardFilename, i, idCardSuffix());
         if (folderPath != NULL && strlen(folderPath) > 0)
         {
             char lastChar = folderPath[strlen(folderPath) - 1];

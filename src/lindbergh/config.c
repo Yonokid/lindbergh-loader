@@ -145,6 +145,7 @@ void setDefaultValues(EmulatorConfig *cfg)
     cfg->id4ShopEveryPlay = 0;
     cfg->id4ShopType = 0;
     cfg->idPenaltyHud = 0;
+    cfg->id4SharedCard = 0;
     cfg->id4ShopMultiPurchase = 0;
     cfg->lgjRenderWithMesa = 1;
     cfg->fsaaSamples = 1;
@@ -407,6 +408,7 @@ void applyIniConfig(EmulatorConfig *config, const IniConfig *ini)
     config->id4ShopEveryPlay = getInt(ini, "GameSpecific", "ID4_SHOP_EVERY_PLAY", config->id4ShopEveryPlay);
     config->id4ShopType = getInt(ini, "GameSpecific", "ID4_SHOP_TYPE", config->id4ShopType);
     config->idPenaltyHud = getInt(ini, "GameSpecific", "ID_PENALTY_HUD", config->idPenaltyHud);
+    config->id4SharedCard = getInt(ini, "GameSpecific", "ID4_SHARED_CARD", config->id4SharedCard);
     config->id4ShopMultiPurchase = getInt(ini, "GameSpecific", "ID4_SHOP_MULTI_PURCHASE", config->id4ShopMultiPurchase);
 
     // [CrossHairs]

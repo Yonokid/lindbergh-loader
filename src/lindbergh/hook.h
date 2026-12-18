@@ -22,3 +22,5 @@ typedef enum
     FILE_LOGO_TGA = 8,
     ROUTE = 9
 } FileTypes;
+
+const char *idCardSuffix(void);
