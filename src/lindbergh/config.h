@@ -307,6 +307,7 @@ typedef struct
     int id4ShopType;
     int idPenaltyHud;
     int id4SharedCard;
+    int id4StoreNetwork;
     int id4ShopMultiPurchase;
     int phScreenMode;
     int phTestScreenSingle;

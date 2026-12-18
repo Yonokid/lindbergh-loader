@@ -144,6 +144,8 @@ void createDefaultIni(const char *filePath)
     fprintf(file, "# Set to true to share one ID4 card between Japan Rev A-D and Export (Japan card version, file\n");
     fprintf(file, "# InidCrd000_ID4.crd in ID_CARDFOLDER). Rev G keeps its own card: it upgrades cards past the others.\n");
     fprintf(file, "ID4_SHARED_CARD = %s\n\n", defaults.id4SharedCard ? "true" : "false");
+    fprintf(file, "# Set to true to run the network start-up (ALL.Net, ServerBox) of ID4 JP when the game boots\n");
+    fprintf(file, "ID4_STORE_NETWORK = %s\n\n", defaults.id4StoreNetwork ? "true" : "false");
     fprintf(file, "# Set to true to stay in the ID4 customize shop after a purchase, to buy more than one item\n");
     fprintf(file, "ID4_SHOP_MULTI_PURCHASE = %s\n\n", defaults.id4ShopMultiPurchase ? "true" : "false");
 

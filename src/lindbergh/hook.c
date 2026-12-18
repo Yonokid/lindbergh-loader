@@ -1400,7 +1400,7 @@ int ioctl(int fd, unsigned long int request, ...)
     }
 
     // Replace "eth0" with your interface name set in the config file.
-    if ((gGrp == GROUP_ID4_EXP || gGrp == GROUP_ID5 || gGrp == GROUP_IDAS_SB) &&
+    if ((gGrp == GROUP_ID4_EXP || gGrp == GROUP_ID4_JAP || gGrp == GROUP_ID5 || gGrp == GROUP_IDAS_SB) &&
         (request == SIOCGIFFLAGS || request == SIOCGIFADDR || request == SIOCGIFNETMASK) && config->enableNetworkPatches &&
         strcmp(config->nicName, "") != 0)
     {
@@ -1822,6 +1822,19 @@ int gethostbyname_r(const char *name, struct hostent *result_buf, char *buf, siz
     }
     ret = (int)_gethostbyname_r(name, result_buf, buf, buflen, result, h_errnop);
     return ret;
+}
+
+// The ID4 JP builds look up tenporouter.loc with gethostbyname, which glibc does not route through the
+// gethostbyname_r hook above.
+struct hostent *gethostbyname(const char *name)
+{
+    struct hostent *(*_gethostbyname)(const char *name) = dlsym(RTLD_NEXT, "gethostbyname");
+    for (int i = 0; i < dns_hook_nentries; i++)
+    {
+        if (match_domain(name, dns_hook_entries[i].from))
+            name = dns_hook_entries[i].to;
+    }
+    return _gethostbyname(name);
 }
 
 int settimeofday(const struct timeval *tv, const struct timezone *tz)

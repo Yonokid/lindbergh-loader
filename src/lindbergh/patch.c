@@ -1116,11 +1116,12 @@ int initPatch()
             detourFunction(0x086e0a48, amDipswSetLed); // amDipswSetLED
 
             detourFunction(0x0821e52c, stubRetOne);          // isEthLinkUp
-            patchMemoryFromString(0x082cb222, "c0270900");   // tickInitStoreNetwork
+            patchMemoryFromString(0x082cb221, "c0270900");   // tickInitStoreNetwork: timeout of 600 s (the add's imm32)
             patchMemoryFromString(0x082cb4e9, "e950010000"); // tickWaitDHCP
             patchMemoryFromString(0x082ccc68, "eb");         // Skip Kickback initialization
             patchMemoryFromString(0x08799acc, "62");         // Skips initialization
-            patchMemoryFromString(0x08799adc, "df");         // Skips initialization
+            if (!config->id4StoreNetwork)
+                patchMemoryFromString(0x08799adc, "df"); // Skips the network start-up
             setVariable(0x085593c9, 0x000126e9);             // Avoid Full Screen set from Game
 
 
@@ -1189,11 +1190,12 @@ int initPatch()
             detourFunction(0x086e0c84, amDipswSetLed); // amDipswSetLED
 
             detourFunction(0x0821e6dc, stubRetOne);          // isEthLinkUp
-            patchMemoryFromString(0x082cb412, "c0270900");   // tickInitStoreNetwork
+            patchMemoryFromString(0x082cb411, "c0270900");   // tickInitStoreNetwork: timeout of 600 s (the add's imm32)
             patchMemoryFromString(0x082cb6d9, "e950010000"); // tickWaitDHCP
             patchMemoryFromString(0x082cce58, "EB");         // Skip Kickback initialization
             patchMemoryFromString(0x08799d8c, "52");         // Skips initialization
-            patchMemoryFromString(0x08799d9c, "cf");         // Skips initialization
+            if (!config->id4StoreNetwork)
+                patchMemoryFromString(0x08799d9c, "cf"); // Skips the network start-up
             setVariable(0x08559609, 0x000126e9);             // Avoid Full Screen set from Game
 
             if (GPUVendor != NVIDIA_GPU)
@@ -1261,11 +1263,12 @@ int initPatch()
             detourFunction(0x086e9524, amDipswSetLed); // amDipswSetLED
 
             detourFunction(0x0821f0dc, stubRetOne);          // isEthLinkUp
-            patchMemoryFromString(0x082cfe42, "c0270900");   // tickInitStoreNetwork
+            patchMemoryFromString(0x082cfe41, "c0270900");   // tickInitStoreNetwork: timeout of 600 s (the add's imm32)
             patchMemoryFromString(0x082d0109, "e950010000"); // tickWaitDHCP
             patchMemoryFromString(0x082d1888, "EB");         // Skip Kickback initialization
             patchMemoryFromString(0x087a2eec, "82");         // Skips initialization
-            patchMemoryFromString(0x087a2efc, "ff");         // Skips initialization
+            if (!config->id4StoreNetwork)
+                patchMemoryFromString(0x087a2efc, "ff"); // Skips the network start-up
             setVariable(0x08561e79, 0x000126e9);             // Avoid Full Screen set from Game
 
             if (GPUVendor != NVIDIA_GPU)
@@ -1333,11 +1336,12 @@ int initPatch()
             detourFunction(0x086e6bc4, amDipswSetLed); // amDipswSetLED
 
             detourFunction(0x0821f5cc, stubRetOne);          // isEthLinkUp
-            patchMemoryFromString(0x082cd3b2, "c0270900");   // tickInitStoreNetwork
+            patchMemoryFromString(0x082cd3b1, "c0270900");   // tickInitStoreNetwork: timeout of 600 s (the add's imm32)
             patchMemoryFromString(0x082cd679, "e950010000"); // tickWaitDHCP
             patchMemoryFromString(0x082cedf8, "EB");         // Skip Kickback initialization
             patchMemoryFromString(0x087a024c, "f2");         // Skips initialization
-            patchMemoryFromString(0x087a025c, "6f");         // Skips initialization
+            if (!config->id4StoreNetwork)
+                patchMemoryFromString(0x087a025c, "6f"); // Skips the network start-up
             setVariable(0x0855f519, 0x000126e9);             // Avoid Full Screen set from Game
 
             if (GPUVendor != NVIDIA_GPU)
@@ -1405,11 +1409,12 @@ int initPatch()
             detourFunction(0x0872b224, amDipswSetLed); // amDipswSetLED
 
             detourFunction(0x0823813a, stubRetOne);          // isEthLinkUp
-            patchMemoryFromString(0x082f4396, "c0270900");   // tickInitStoreNetwork
+            patchMemoryFromString(0x082f4395, "c0270900");   // tickInitStoreNetwork: timeout of 600 s (the add's imm32)
             patchMemoryFromString(0x082f4efb, "e94d010000"); // tickWaitDHCP
             patchMemoryFromString(0x082f6d5b, "EB");         // Skip Kickback initialization
             patchMemoryFromString(0x087e9eac, "c2");         // Skips initialization
-            patchMemoryFromString(0x087e9ebc, "3f36");       // Skips initialization
+            if (!config->id4StoreNetwork)
+                patchMemoryFromString(0x087e9ebc, "3f36"); // Skips the network start-up
             setVariable(0x08599819, 0x000126e9);             // Avoid Full Screen set from Game
 
 
@@ -1526,7 +1531,7 @@ int initPatch()
             detourFunction(0x08322248, stubRetOne);            // isEthLinkUp
             detourFunction(0x083084a2, stubRetOne);            // Skip Kickback initialization
             patchMemoryFromString(0x084429d9, "eb60");         // tickInitAddress
-            patchMemoryFromString(0x0843fb34, "C0270900");     // tickInitStoreNetwork
+            patchMemoryFromString(0x0843fb33, "C0270900");     // tickInitStoreNetwork: timeout of 600 s (the add's imm32)
             detourFunction(0x084deddc, stubRetZero);           // doesNeedRollerCleaning
             detourFunction(0x084dedf8, stubRetZero);           // doesNeedStockerCleaning
             patchMemoryFromString(0x0843f5ad, "c7c300030000"); // Moves Initializing text
@@ -1597,7 +1602,7 @@ int initPatch()
             detourFunction(0x0832fca6, stubRetOne);            // isEthLinkUp
             patchMemoryFromString(0x08456348, "e991000000");   // tickWaitDHCP
             patchMemoryFromString(0x0845843b, "eb60");         // tickInitAddress
-            patchMemoryFromString(0x08455584, "C0270900");     // tickInitStoreNetwork
+            patchMemoryFromString(0x08455583, "C0270900");     // tickInitStoreNetwork: timeout of 600 s (the add's imm32)
             detourFunction(0x08943eb6, stubRetZero);           // amOsinfoExecDhcpNic
             detourFunction(0x085135e0, stubRetZero);           // isUseServerBox
             patchMemoryFromString(0x084592be, "30B5E3");       // seqInitWheel
@@ -1692,7 +1697,7 @@ int initPatch()
             detourFunction(0x0832fe46, stubRetOne);            // isEthLinkUp
             patchMemoryFromString(0x084566d8, "e991000000");   // tickWaitDHCP
             patchMemoryFromString(0x084587cb, "eb60");         // tickInitAddress
-            patchMemoryFromString(0x08455914, "C0270900");     // tickInitStoreNetwork
+            patchMemoryFromString(0x08455913, "C0270900");     // tickInitStoreNetwork: timeout of 600 s (the add's imm32)
             detourFunction(0x08944106, stubRetZero);           // amOsinfoExecDhcpNic
             detourFunction(0x08513810, stubRetZero);           // isUseServerBox
             patchMemoryFromString(0x0845964e, "40b3e3");       // seqInitWheel
@@ -1833,7 +1838,7 @@ int initPatch()
             detourFunction(0x0890fab1, amDipswGetData);
             detourFunction(0x0890fb28, amDipswSetLed);     // amDipswSetLed
             detourFunction(0x08321968, stubRetOne);        // isEthLinkUp
-            patchMemoryFromString(0x0843f068, "c0270900"); // tickInitStoreNetwork
+            patchMemoryFromString(0x0843f067, "c0270900"); // tickInitStoreNetwork: timeout of 600 s (the add's imm32)
             patchMemoryFromString(0x0843fed0, "e98d000000");   // tickWaitDHCP
             detourFunction(0x08307b62, stubRetOne);            // Skip Kickback initialization
             detourFunction(0x084de0dc, stubRetZero);           // doesNeedRollerCleaning
@@ -1958,7 +1963,7 @@ int initPatch()
             detourFunction(0x08936289, amDipswGetData);
             detourFunction(0x089104d1, amDipswSetLed);         // amDipswSetLed
             detourFunction(0x08322268, stubRetOne);            // isEthLinkUp
-            patchMemoryFromString(0x0843fac8, "C0270900");     // tickInitStoreNetwork
+            patchMemoryFromString(0x0843fac7, "C0270900");     // tickInitStoreNetwork: timeout of 600 s (the add's imm32)
             patchMemoryFromString(0x08440930, "e98d000000");   // tickWaitDHCP
             detourFunction(0x08308472, stubRetOne);            // Skip Kickback initialization
             detourFunction(0x084debbc, stubRetZero);           // doesNeedRollerCleaning
@@ -2043,7 +2048,7 @@ int initPatch()
             detourFunction(0x08936289, amDipswGetData);
             detourFunction(0x089362ff, amDipswSetLed);     // amDipswSetLed
             detourFunction(0x08330368, stubRetOne);        // isEthLinkUp
-            patchMemoryFromString(0x084519ee, "C0270900"); // tickInitStoreNetwork
+            patchMemoryFromString(0x084519ed, "C0270900"); // tickInitStoreNetwork: timeout of 600 s (the add's imm32)
             // patchMemory(0x08452848, "e991000000");     // tickWaitDHCP
             detourFunction(0x08316392, stubRetOne);  // Skip Kickback initialization
             detourFunction(0x084f67ce, stubRetZero); // doesNeedRollerCleaning
