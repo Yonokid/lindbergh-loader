@@ -305,6 +305,7 @@ typedef struct
     float idSteeringPercentageReduction;
     int id4ShopEveryPlay;
     int id4ShopType;
+    int idPenaltyHud;
     int id4ShopMultiPurchase;
     int phScreenMode;
     int phTestScreenSingle;

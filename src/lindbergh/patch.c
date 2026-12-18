@@ -22,7 +22,7 @@
 #include "flowControl.h"
 #include "patchNetwork.h"
 #include "dns.h"
-#include "carLog.h"
+#include "idCar.h"
 #include <SDL3/SDL.h>
 
 extern uint32_t gId;
@@ -806,7 +806,8 @@ int initPatch()
         break;
         case INITIALD_4_EXP_REVB:
         {
-            startCarLog((void *)0x08145d6c, 10, 0x1124, 0xa28, 0x5fc); // cMoriCar::execMoriCar
+            static const IdCarAddresses idCarExpB = {0x08145d6c, 10, 0x08798ca0, 0x08798ce0, 0x0879826c, 0x087982e4, 0xa28, 0x10a8, 0x378};
+            startIdCar(&idCarExpB);
             if (config->id4ShopEveryPlay)
                 patchMemoryFromString(0x082b4968, "9090"); // A shop after every play, not every third
             id4ExpShopType(0x082b48bb, 0x082b496a, 0x0829b0b5);
@@ -890,6 +891,8 @@ int initPatch()
         break;
         case INITIALD_4_EXP_REVC:
         {
+            static const IdCarAddresses idCarExpC = {0x08145e4c, 10, 0x08798a20, 0x08798a60, 0x08797fec, 0x08798064, 0xa28, 0x10a8, 0x378};
+            startIdCar(&idCarExpC); // cMoriCar::execMoriCar
             if (config->id4ShopEveryPlay)
                 patchMemoryFromString(0x082b4968, "9090"); // A shop after every play, not every third
             id4ExpShopType(0x082b48bb, 0x082b496a, 0x0829b165);
@@ -974,6 +977,8 @@ int initPatch()
         break;
         case INITIALD_4_EXP_REVD:
         {
+            static const IdCarAddresses idCarExpD = {0x08146082, 10, 0x0879b180, 0x0879b1c0, 0x0879a680, 0x0879a704, 0xa4c, 0x10f0, 0x37c};
+            startIdCar(&idCarExpD); // cMoriCar::execMoriCar
             if (config->id4ShopEveryPlay)
                 patchMemoryFromString(0x082b6338, "9090"); // A shop after every play, not every third
             id4ExpShopType(0x082b628b, 0x082b633a, 0x0829cb35);
@@ -1058,6 +1063,8 @@ int initPatch()
         break;
         case INITIALD_4_REVA:
         {
+            static const IdCarAddresses idCarRevA = {0x0812cb08, 10, 0x08777ec0, 0x08777f00, 0x08777550, 0x087775cc, 0xa28, 0x10a8, 0x378};
+            startIdCar(&idCarRevA); // cMoriCar::execMoriCar
             if (config->id4ShopMultiPurchase)
                 patchMemoryFromString(0x08287d6d, "90e9"); // Keep shopping after a purchase
             id4JpShopType(0x08287590, 0x08287596, "909090909090");
@@ -1129,6 +1136,8 @@ int initPatch()
         break;
         case INITIALD_4_REVB:
         {
+            static const IdCarAddresses idCarRevB = {0x0812cb98, 10, 0x08778180, 0x087781c0, 0x08777810, 0x0877788c, 0xa28, 0x10a8, 0x378};
+            startIdCar(&idCarRevB); // cMoriCar::execMoriCar
             if (config->id4ShopMultiPurchase)
                 patchMemoryFromString(0x082880ad, "90e9"); // Keep shopping after a purchase
             id4JpShopType(0x082878d0, 0x082878d6, "909090909090");
@@ -1199,6 +1208,8 @@ int initPatch()
         break;
         case INITIALD_4_REVC:
         {
+            static const IdCarAddresses idCarRevC = {0x0812cb88, 10, 0x087809e0, 0x08780a20, 0x08780070, 0x087800ec, 0xa28, 0x10a8, 0x378};
+            startIdCar(&idCarRevC); // cMoriCar::execMoriCar
             if (config->id4ShopMultiPurchase)
                 patchMemoryFromString(0x0828cf4d, "90e9"); // Keep shopping after a purchase
             id4JpShopType(0x0828c770, 0x0828c776, "909090909090");
@@ -1269,6 +1280,8 @@ int initPatch()
         break;
         case INITIALD_4_REVD:
         {
+            static const IdCarAddresses idCarRevD = {0x0812ca0e, 10, 0x0877e080, 0x0877e0c0, 0x0877d648, 0x0877d6c4, 0xa38, 0x10c0, 0x378};
+            startIdCar(&idCarRevD); // cMoriCar::execMoriCar
             if (config->id4ShopMultiPurchase)
                 patchMemoryFromString(0x0828a4cd, "90e9"); // Keep shopping after a purchase
             id4JpShopType(0x08289cf0, 0x08289cf6, "909090909090");
@@ -1339,6 +1352,8 @@ int initPatch()
         break;
         case INITIALD_4_REVG:
         {
+            static const IdCarAddresses idCarRevG = {0x0814273e, 10, 0x087c5740, 0x087c5780, 0x087c4c40, 0x087c4cc4, 0xa4c, 0x10f0, 0x37c};
+            startIdCar(&idCarRevG); // cMoriCar::execMoriCar
             if (config->id4ShopMultiPurchase)
                 patchMemoryFromString(0x082aef0f, "90e9"); // Keep shopping after a purchase
             id4JpShopType(0x082ad4cb, 0x082ad4d1, "eb");

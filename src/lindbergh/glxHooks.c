@@ -16,6 +16,7 @@
 #include "crossHair.h"
 #include "flowControl.h"
 #include "fpsLimiter.h"
+#include "idCar.h"
 #include "sdlCalls.h"
 #include "touchScreen.h"
 
@@ -46,6 +47,8 @@ void glXSwapBuffers(Display *dpy, GLXDrawable drawable)
         renderCrosshairs();
 
     blitStretch();
+
+    drawIdPenaltyHud();
 
     pollEvents();
 

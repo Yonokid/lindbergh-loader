@@ -139,6 +139,8 @@ void createDefaultIni(const char *filePath)
     fprintf(file, "ID4_SHOP_EVERY_PLAY = %s\n\n", defaults.id4ShopEveryPlay ? "true" : "false");
     fprintf(file, "# Which shop ID4 opens: 0 = the game's choice, 1 = customize, 2 = spec up, 3 = avatar (export only)\n");
     fprintf(file, "ID4_SHOP_TYPE = %d\n\n", defaults.id4ShopType);
+    fprintf(file, "# Set to true to show the drift speed limit and acceleration penalties on screen (ID4)\n");
+    fprintf(file, "ID_PENALTY_HUD = %s\n\n", defaults.idPenaltyHud ? "true" : "false");
     fprintf(file, "# Set to true to stay in the ID4 customize shop after a purchase, to buy more than one item\n");
     fprintf(file, "ID4_SHOP_MULTI_PURCHASE = %s\n\n", defaults.id4ShopMultiPurchase ? "true" : "false");
 
