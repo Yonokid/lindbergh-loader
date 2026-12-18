@@ -1,5 +1,7 @@
 #pragma once
 
+#include <stdbool.h>
+
 typedef enum
 {
     BASEBOARD = 0,
@@ -23,4 +25,5 @@ typedef enum
     ROUTE = 9
 } FileTypes;
 
+bool idCardShared(void);
 const char *idCardSuffix(void);

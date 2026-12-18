@@ -448,18 +448,51 @@ static bool idCardFolderUsed(void)
            (gGrp == GROUP_ID5 || gGrp == GROUP_ID4_EXP || gGrp == GROUP_ID4_JAP);
 }
 
+/// Whether this game shares one ID4 card with the other ID4 versions (Japan Rev A-D and Export).
+bool idCardShared(void)
+{
+    return getConfig()->id4SharedCard && (gGrp == GROUP_ID4_EXP || (gGrp == GROUP_ID4_JAP && gId != INITIALD_4_REVG &&
+                                                                  gId != INITIALD_4_REVG_SERVERBOX));
+}
+
 /// The name the card folder files of this game carry: its game ID, or ID4 for the versions sharing one card.
 const char *idCardSuffix(void)
 {
-    if (getConfig()->id4SharedCard && (gGrp == GROUP_ID4_EXP || (gGrp == GROUP_ID4_JAP && gId != INITIALD_4_REVG &&
-                                                                 gId != INITIALD_4_REVG_SERVERBOX)))
-        return "ID4";
-    return getConfig()->gameID;
+    return idCardShared() ? "ID4" : getConfig()->gameID;
 }
 
 static bool isIdCardName(const char *name)
 {
     return strncmp(name, "InidCrd", 7) == 0 || strncmp(name, "InidCard", 8) == 0;
+}
+
+/// Rewrites a shared ID4 card name between the two-digit `InidCard00` of Japan Rev A/B and
+/// the three-digit `InidCrd000` of the other versions. False if it is not a card name.
+static bool idCardSharedName(const char *name, bool twoDigits, char *out, size_t size)
+{
+    const char *digits;
+    if (strncmp(name, "InidCard", 8) == 0)
+        digits = name + 8;
+    else if (strncmp(name, "InidCrd", 7) == 0)
+        digits = name + 7;
+    else
+        return false;
+
+    const char *p = digits;
+    int number = 0;
+    while (*p >= '0' && *p <= '9')
+    {
+        number = number * 10 + (*p - '0');
+        p++;
+    }
+    if (p == digits || (*p != '\0' && *p != '.') || number > 999 || (twoDigits && number > 99))
+        return false;
+
+    if (twoDigits)
+        snprintf(out, size, "InidCard%02d%s", number, p);
+    else
+        snprintf(out, size, "InidCrd%03d%s", number, p);
+    return true;
 }
 
 /// The path of the game's card file `name` in ID_CARDFOLDER: the folder is shared by every
@@ -468,6 +501,9 @@ static void idCardPath(const char *name, char *out, size_t size)
 {
     const char *folder = getConfig()->idCardFolder;
     const char *sep = folder[strlen(folder) - 1] == '/' ? "" : "/";
+    char sharedName[64];
+    if (idCardShared() && idCardSharedName(name, false, sharedName, sizeof(sharedName)))
+        name = sharedName;
     const char *ext = strrchr(name, '.');
     int baseLen = ext ? (int)(ext - name) : (int)strlen(name);
     snprintf(out, size, "%s%s%.*s_%s%s", folder, sep, baseLen, name, idCardSuffix(), ext ? ext : "");
@@ -497,6 +533,15 @@ struct dirent *readdir(DIR *dirp)
         if ((size_t)(end - entry->d_name) > suffixLen && strncmp(end - suffixLen, suffix, suffixLen) == 0)
         {
             memmove(end - suffixLen, end, strlen(end) + 1);
+            if (idCardShared())
+            {
+                extern bool idTwoDigitsCardCount;
+                char sharedName[64];
+                if (!idCardSharedName(entry->d_name, idTwoDigitsCardCount, sharedName, sizeof(sharedName)) ||
+                    strlen(sharedName) >= sizeof(entry->d_name))
+                    continue;
+                strcpy(entry->d_name, sharedName);
+            }
             return entry;
         }
     }

@@ -365,12 +365,14 @@ bool idCardFileExists(const char *folderPath, long expectedSize, bool twoDigits)
     int maxCards = 999;
     // In the card folder, the game ID follows the number (see idCardPath in hook.c).
     bool inFolder = folderPath != NULL && strlen(folderPath) > 0;
+    bool shared = inFolder && idCardShared();
     char *cardFilename = inFolder ? "InidCrd%03d_%s.crd" : "InidCrd%03d.crd";
 
     if (twoDigits)
     {
         maxCards = 99;
-        cardFilename = inFolder ? "InidCard%02d_%s.crd" : "InidCard%02d.crd";
+        if (!shared)
+            cardFilename = inFolder ? "InidCard%02d_%s.crd" : "InidCard%02d.crd";
     }
 
     for (int i = 0; i <= maxCards; ++i)
