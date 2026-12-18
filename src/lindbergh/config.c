@@ -143,8 +143,10 @@ void setDefaultValues(EmulatorConfig *cfg)
     cfg->id5ChineseLanguage = 0;
     cfg->idSteeringPercentageReduction = 0.0f;
     cfg->id4ShopEveryPlay = 0;
+    cfg->id4ShopType = 0;
     cfg->id4ShopMultiPurchase = 0;
     cfg->lgjRenderWithMesa = 1;
+    cfg->fsaaSamples = 1;
     cfg->gameTitle = "Unknown game";
     cfg->gameID = "XXXX";
     cfg->gameDVP = "DVP-XXXX";
@@ -373,6 +375,7 @@ void applyIniConfig(EmulatorConfig *config, const IniConfig *ini)
     config->fpsLimiter = getInt(ini, "Graphics", "FPS_LIMITER_ENABLED", config->fpsLimiter);
     config->fpsTarget = getFloat(ini, "Graphics", "FPS_TARGET", config->fpsTarget);
     config->lgjRenderWithMesa = getInt(ini, "Graphics", "LGJ_RENDER_WITH_MESA", config->lgjRenderWithMesa);
+    config->fsaaSamples = getInt(ini, "Graphics", "FSAA_SAMPLES", config->fsaaSamples);
     config->disableBuiltinFont = getInt(ini, "Graphics", "DISABLE_BUILTIN_FONT", config->disableBuiltinFont);
     config->disableBuiltinLogos = getInt(ini, "Graphics", "DISABLE_BUILTIN_LOGOS", config->disableBuiltinLogos);
 
@@ -401,6 +404,7 @@ void applyIniConfig(EmulatorConfig *config, const IniConfig *ini)
     config->id5ChineseLanguage = getInt(ini, "GameSpecific", "ID5_CHINESE_LANGUAGE", config->id5ChineseLanguage);
     config->idSteeringPercentageReduction = getFloat(ini, "GameSpecific", "ID_STEERING_REDUCTION_PERCENTAGE", config->idSteeringPercentageReduction);
     config->id4ShopEveryPlay = getInt(ini, "GameSpecific", "ID4_SHOP_EVERY_PLAY", config->id4ShopEveryPlay);
+    config->id4ShopType = getInt(ini, "GameSpecific", "ID4_SHOP_TYPE", config->id4ShopType);
     config->id4ShopMultiPurchase = getInt(ini, "GameSpecific", "ID4_SHOP_MULTI_PURCHASE", config->id4ShopMultiPurchase);
 
     // [CrossHairs]

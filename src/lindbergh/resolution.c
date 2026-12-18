@@ -1765,7 +1765,7 @@ int initResolutionPatches()
 
             // FSAA
             patchMemoryFromString(0x0855e762, "9090");
-            patchMemoryFromString(0x0857dfe9, "01"); // FSAA Enabled
+            setVariable(0x0857dfe9, getConfig()->fsaaSamples); // FSAA Enabled: GLX_SAMPLES_ARB of the window
             setVariable(0x089ea1d0, 1);              // FSAA Quality
             // Fix Subtitles Position
             id4NewCaptionY = ((gHeight - 768.0) / 2) + 64.0;
@@ -1814,7 +1814,7 @@ int initResolutionPatches()
                 findStaticFnAddr("_ZN7cCredit14displayTextureEPNS_9__texuvwhEiii"), idDisplayTexture, 5);
             // FSAA
             patchMemoryFromString(0x0855e4e2, "9090");
-            patchMemoryFromString(0x0857dd69, "01"); // FSAA Enabled
+            setVariable(0x0857dd69, getConfig()->fsaaSamples); // FSAA Enabled: GLX_SAMPLES_ARB of the window
             setVariable(0x089ea1d0, 1);              // FSAA Quality
             // Fix Subtitles
             float newCaptionY = ((gHeight - 768.0) / 2) + 64.0;
@@ -1866,7 +1866,7 @@ int initResolutionPatches()
                 findStaticFnAddr("_ZN7cCredit14displayTextureEPNS_9__texuvwhEiii"), idDisplayTexture, 5);
             // FSAA
             patchMemoryFromString(0x0855fff2, "9090");
-            patchMemoryFromString(0x0857f879, "01"); // FSAA Enabled
+            setVariable(0x0857f879, getConfig()->fsaaSamples); // FSAA Enabled: GLX_SAMPLES_ARB of the window
             setVariable(0x089ed930, 1);              // FSAA Quality
             // Fix Subtitles Position
             id4NewCaptionY = ((gHeight - 768.0) / 2) + 64.0;
@@ -1915,7 +1915,7 @@ int initResolutionPatches()
                 findStaticFnAddr("_ZN7cCredit14displayTextureEPNS_9__texuvwhEiii"), idDisplayTexture, 5);
             // FSAA
             patchMemoryFromString(0x08538c72, "9090");
-            patchMemoryFromString(0x085582c9, "01"); // FSAA Enabled
+            setVariable(0x085582c9, getConfig()->fsaaSamples); // FSAA Enabled: GLX_SAMPLES_ARB of the window
             setVariable(0x089c7af0, 1);              // FSAA Quality
             // Ballon fix
             idDrawBallonOri = (void (*)(void *, void *, float, float, float, float, float, bool))trampolineHook(
@@ -1960,7 +1960,7 @@ int initResolutionPatches()
                 findStaticFnAddr("_ZN7cCredit14displayTextureEPNS_9__texuvwhEiii"), idDisplayTexture, 5);
             // FSAA
             patchMemoryFromString(0x08538eb2, "9090");
-            patchMemoryFromString(0x08558509, "01"); // FSAA Enabled
+            setVariable(0x08558509, getConfig()->fsaaSamples); // FSAA Enabled: GLX_SAMPLES_ARB of the window
             setVariable(0x089c7dd0, 1);              // FSAA Quality
             // Ballon fix
             idDrawBallonOri = (void (*)(void *, void *, float, float, float, float, float, bool))trampolineHook(
@@ -2005,7 +2005,7 @@ int initResolutionPatches()
                 findStaticFnAddr("_ZN7cCredit14displayTextureEPNS_9__texuvwhEiii"), idDisplayTexture, 5);
             // FSAA
             patchMemoryFromString(0x08541722, "9090");
-            patchMemoryFromString(0x08560d79, "01"); // FSAA Enabled
+            setVariable(0x08560d79, getConfig()->fsaaSamples); // FSAA Enabled: GLX_SAMPLES_ARB of the window
             setVariable(0x089d2f70, 1);              // FSAA Quality
             // Ballon fix
             idDrawBallonOri = (void (*)(void *, void *, float, float, float, float, float, bool))trampolineHook(
@@ -2050,7 +2050,7 @@ int initResolutionPatches()
                 findStaticFnAddr("_ZN7cCredit14displayTextureEPNS_9__texuvwhEiii"), idDisplayTexture, 5);
             // FSAA
             patchMemoryFromString(0x0853edc2, "9090");
-            patchMemoryFromString(0x0855e419, "01"); // FSAA Enabled
+            setVariable(0x0855e419, getConfig()->fsaaSamples); // FSAA Enabled: GLX_SAMPLES_ARB of the window
             setVariable(0x089cff30, 1);              // FSAA Quality
             // Ballon fix
             idDrawBallonOri = (void (*)(void *, void *, float, float, float, float, float, bool))trampolineHook(
@@ -2095,7 +2095,7 @@ int initResolutionPatches()
                 findStaticFnAddr("_ZN7cCredit14displayTextureEPNS_9__texuvwhEiii"), idDisplayTexture, 5);
             // FSAA
             patchMemoryFromString(0x08578e92, "9090");
-            patchMemoryFromString(0x08598719, "01"); // FSAA Enabled
+            setVariable(0x08598719, getConfig()->fsaaSamples); // FSAA Enabled: GLX_SAMPLES_ARB of the window
             setVariable(0x08a34670, 1);              // FSAA Quality
             // Ballon fix
             idDrawBallonOri = (void (*)(void *, void *, float, float, float, float, float, bool))trampolineHook(
@@ -2142,7 +2142,7 @@ int initResolutionPatches()
             setVariable(0x08215cce, gHeight);
             // FSAA
             patchMemoryFromString(0x0875aaa6, "9090");
-            patchMemoryFromString(0x08788949, "01"); // FSAA Enabled
+            setVariable(0x08788949, getConfig()->fsaaSamples); // FSAA Enabled: GLX_SAMPLES_ARB of the window
             setVariable(0x08cac148, 1);              // FSAA Quality
             // Balloon fix
             idDrawBallonOri = (void (*)(void *, void *, float, float, float, float, float, bool))trampolineHook(
@@ -2195,7 +2195,7 @@ int initResolutionPatches()
             setVariable(0x0821e77e, gHeight);
             // FSAA
             patchMemoryFromString(0x087775f6, "9090");
-            patchMemoryFromString(0x087a5499, "01"); // FSAA Enabled
+            setVariable(0x087a5499, getConfig()->fsaaSamples); // FSAA Enabled: GLX_SAMPLES_ARB of the window
             setVariable(0x08cf9ce8, 1);              // FSAA Quality
             // Balloon fix
 
@@ -2249,7 +2249,7 @@ int initResolutionPatches()
             setVariable(0x0821e90e, gHeight);
             // FSAA
             patchMemoryFromString(0x08777846, "9090");
-            patchMemoryFromString(0x087a56e9, "01"); // FSAA Enabled
+            setVariable(0x087a56e9, getConfig()->fsaaSamples); // FSAA Enabled: GLX_SAMPLES_ARB of the window
             setVariable(0x08cf9ce8, 1);              // FSAA Quality
             // Ballon fix
             idDrawBallonOri = (void (*)(void *, void *, float, float, float, float, float, bool))trampolineHook(
@@ -2302,7 +2302,7 @@ int initResolutionPatches()
             setVariable(0x08214bbe, gHeight);
             // FSAA
             patchMemoryFromString(0x08759eb6, "9090");
-            patchMemoryFromString(0x08787d59, "01"); // FSAA Enabled
+            setVariable(0x08787d59, getConfig()->fsaaSamples); // FSAA Enabled: GLX_SAMPLES_ARB of the window
             setVariable(0x08cac028, 1);              // FSAA Quality
             // Ballon fix
             idDrawBallonOri = (void (*)(void *, void *, float, float, float, float, float, bool))trampolineHook(
@@ -2355,7 +2355,7 @@ int initResolutionPatches()
             setVariable(0x08215bbe, gHeight);
             // FSAA
             patchMemoryFromString(0x0875a8d6, "9090");
-            patchMemoryFromString(0x08788779, "01"); // FSAA Enabled
+            setVariable(0x08788779, getConfig()->fsaaSamples); // FSAA Enabled: GLX_SAMPLES_ARB of the window
             setVariable(0x08cabe48, 1);              // FSAA Quality
             // Ballon fix
             idDrawBallonOri = (void (*)(void *, void *, float, float, float, float, float, bool))trampolineHook(
@@ -2408,7 +2408,7 @@ int initResolutionPatches()
             setVariable(0x0821ec8e, gHeight);
             // FSAA
             patchMemoryFromString(0x08773d26, "9090");
-            patchMemoryFromString(0x087a1bc9, "01"); // FSAA Enabled
+            setVariable(0x087a1bc9, getConfig()->fsaaSamples); // FSAA Enabled: GLX_SAMPLES_ARB of the window
             setVariable(0x08ce8028, 1);              // FSAA Quality
             // Ballon fix
             idDrawBallonOri = (void (*)(void *, void *, float, float, float, float, float, bool))trampolineHook(

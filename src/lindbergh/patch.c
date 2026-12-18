@@ -22,6 +22,7 @@
 #include "flowControl.h"
 #include "patchNetwork.h"
 #include "dns.h"
+#include "carLog.h"
 #include <SDL3/SDL.h>
 
 extern uint32_t gId;
@@ -36,6 +37,32 @@ extern void *blankCursor;
 bool g_trigger_i_key = false;
 
 extern void (*idWriteFileHeader)(void *);
+
+// ID4 Japan: seqCustomShop::tickEvalSequenceExec picks spec up when the card's play counter passes 2
+// ("jbe" at specUpCheck) and a flag ("gate") allows it, else customize. ID4_SHOP_TYPE fixes the choice.
+static void id4JpShopType(size_t specUpCheck, size_t gate, char *gateOpen)
+{
+    if (getConfig()->id4ShopType == 1)
+        patchMemoryFromString(specUpCheck, "eb"); // Always customize
+    else if (getConfig()->id4ShopType == 2)
+    {
+        patchMemoryFromString(specUpCheck, "9090"); // Always spec up
+        patchMemoryFromString(gate, gateOpen);
+    }
+}
+
+// ID4 export: seqGame::shopEntryCheck opens the avatar slot ("jne" at avatarCheck skips it) or the shop (built
+// at shop), and seqCustomShop::tickEvalSequenceExec always sets the spec up flag (the byte at specUp).
+static void id4ExpShopType(size_t avatarCheck, size_t shop, size_t specUp)
+{
+    if (getConfig()->id4ShopType == 1 || getConfig()->id4ShopType == 2)
+    {
+        patchMemoryFromString(avatarCheck, "90e9"); // Never the avatar slot
+        patchMemoryFromString(specUp, getConfig()->id4ShopType == 2 ? "01" : "00");
+    }
+    else if (getConfig()->id4ShopType == 3)
+        patchMemoryFromString(shop, "e952ffffff"); // Avatar slot in place of the shop
+}
 
 int amDongleInit()
 {
@@ -779,8 +806,10 @@ int initPatch()
         break;
         case INITIALD_4_EXP_REVB:
         {
+            startCarLog((void *)0x08145d6c, 10, 0x1124, 0xa28, 0x5fc); // cMoriCar::execMoriCar
             if (config->id4ShopEveryPlay)
-                patchMemoryFromString(0x082b4968, "9090"); // Customize shop after every play, not every third
+                patchMemoryFromString(0x082b4968, "9090"); // A shop after every play, not every third
+            id4ExpShopType(0x082b48bb, 0x082b496a, 0x0829b0b5);
             if (config->id4ShopMultiPurchase)
                 patchMemoryFromString(0x0829b659, "90e9"); // Keep shopping after a purchase
             if (config->showDebugMessages == 1)
@@ -862,7 +891,8 @@ int initPatch()
         case INITIALD_4_EXP_REVC:
         {
             if (config->id4ShopEveryPlay)
-                patchMemoryFromString(0x082b4968, "9090"); // Customize shop after every play, not every third
+                patchMemoryFromString(0x082b4968, "9090"); // A shop after every play, not every third
+            id4ExpShopType(0x082b48bb, 0x082b496a, 0x0829b165);
             if (config->id4ShopMultiPurchase)
                 patchMemoryFromString(0x0829b709, "90e9"); // Keep shopping after a purchase
             if (config->showDebugMessages == 1)
@@ -945,7 +975,8 @@ int initPatch()
         case INITIALD_4_EXP_REVD:
         {
             if (config->id4ShopEveryPlay)
-                patchMemoryFromString(0x082b6338, "9090"); // Customize shop after every play, not every third
+                patchMemoryFromString(0x082b6338, "9090"); // A shop after every play, not every third
+            id4ExpShopType(0x082b628b, 0x082b633a, 0x0829cb35);
             if (config->id4ShopMultiPurchase)
                 patchMemoryFromString(0x0829d0d9, "90e9"); // Keep shopping after a purchase
             if (config->showDebugMessages == 1)
@@ -1029,8 +1060,7 @@ int initPatch()
         {
             if (config->id4ShopMultiPurchase)
                 patchMemoryFromString(0x08287d6d, "90e9"); // Keep shopping after a purchase
-            if (config->id4ShopEveryPlay)
-                patchMemoryFromString(0x08287590, "9090"); // Customize shop after every play, not every third
+            id4JpShopType(0x08287590, 0x08287596, "909090909090");
             if (config->showDebugMessages == 1)
             {
                 setVariable(0x08d71470, 2);                      // amBackupDebugLevel
@@ -1101,8 +1131,7 @@ int initPatch()
         {
             if (config->id4ShopMultiPurchase)
                 patchMemoryFromString(0x082880ad, "90e9"); // Keep shopping after a purchase
-            if (config->id4ShopEveryPlay)
-                patchMemoryFromString(0x082878d0, "9090"); // Customize shop after every play, not every third
+            id4JpShopType(0x082878d0, 0x082878d6, "909090909090");
             if (config->showDebugMessages == 1)
             {
                 setVariable(0x08d71750, 2);                      // amBackupDebugLevel
@@ -1172,8 +1201,7 @@ int initPatch()
         {
             if (config->id4ShopMultiPurchase)
                 patchMemoryFromString(0x0828cf4d, "90e9"); // Keep shopping after a purchase
-            if (config->id4ShopEveryPlay)
-                patchMemoryFromString(0x0828c770, "9090"); // Customize shop after every play, not every third
+            id4JpShopType(0x0828c770, 0x0828c776, "909090909090");
             if (config->showDebugMessages == 1)
             {
                 setVariable(0x08d7c8f0, 2);                      // amBackupDebugLevel
@@ -1243,8 +1271,7 @@ int initPatch()
         {
             if (config->id4ShopMultiPurchase)
                 patchMemoryFromString(0x0828a4cd, "90e9"); // Keep shopping after a purchase
-            if (config->id4ShopEveryPlay)
-                patchMemoryFromString(0x08289cf0, "9090"); // Customize shop after every play, not every third
+            id4JpShopType(0x08289cf0, 0x08289cf6, "909090909090");
             if (config->showDebugMessages == 1)
             {
                 setVariable(0x08d798b0, 2);                      // amBackupDebugLevel
@@ -1314,8 +1341,7 @@ int initPatch()
         {
             if (config->id4ShopMultiPurchase)
                 patchMemoryFromString(0x082aef0f, "90e9"); // Keep shopping after a purchase
-            if (config->id4ShopEveryPlay)
-                patchMemoryFromString(0x082ad4cb, "9090"); // Customize shop after every play, not every third
+            id4JpShopType(0x082ad4cb, 0x082ad4d1, "eb");
             if (config->showDebugMessages == 1)
             {
                 setVariable(0x08dde130, 2);                      // amBackupDebugLevel

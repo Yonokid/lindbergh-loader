@@ -94,6 +94,8 @@ void createDefaultIni(const char *filePath)
     fprintf(file, "# Set the target FPS (will only work if FPS_LIMITER_ENABLED = 1)\nFPS_TARGET = %.1f\n\n", defaults.fpsTarget);
     fprintf(file, "# Set to true if you want to render LGJ using the mesa patches\n");
     fprintf(file, "LGJ_RENDER_WITH_MESA = %s\n\n", defaults.lgjRenderWithMesa ? "true" : "false");
+    fprintf(file, "# Anti-aliasing samples (MSAA) for Initial D 4 / 5 at a non-native resolution: 1 (off), 2, 4 or 8\n");
+    fprintf(file, "FSAA_SAMPLES = %d\n\n", defaults.fsaaSamples);
     fprintf(file, "# Disable to use the original fonts instead of the built in font\n");
     fprintf(file, "DISABLE_BUILTIN_FONT = %s\n\n", defaults.disableBuiltinFont ? "true" : "false");
     fprintf(file, "# Disable to use the original logos instead of the built in logos\n");
@@ -133,8 +135,10 @@ void createDefaultIni(const char *filePath)
     fprintf(file, "ID5_CHINESE_LANGUAGE = %s\n\n", defaults.id5ChineseLanguage ? "true" : "false");
     fprintf(file, "# Set the percentage of the steering wheel travel reduction\n");
     fprintf(file, "ID_STEERING_REDUCTION_PERCENTAGE = %.1f\n\n", defaults.idSteeringPercentageReduction);
-    fprintf(file, "# Set to true to open the ID4 customize shop after every play instead of every third\n");
+    fprintf(file, "# Set to true to open a shop after every ID4 export play (Japan versions already do)\n");
     fprintf(file, "ID4_SHOP_EVERY_PLAY = %s\n\n", defaults.id4ShopEveryPlay ? "true" : "false");
+    fprintf(file, "# Which shop ID4 opens: 0 = the game's choice, 1 = customize, 2 = spec up, 3 = avatar (export only)\n");
+    fprintf(file, "ID4_SHOP_TYPE = %d\n\n", defaults.id4ShopType);
     fprintf(file, "# Set to true to stay in the ID4 customize shop after a purchase, to buy more than one item\n");
     fprintf(file, "ID4_SHOP_MULTI_PURCHASE = %s\n\n", defaults.id4ShopMultiPurchase ? "true" : "false");
 

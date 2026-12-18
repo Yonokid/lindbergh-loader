@@ -299,10 +299,12 @@ typedef struct
     int fpsLimiter;
     float fpsTarget;
     int lgjRenderWithMesa;
+    int fsaaSamples;
     int ramboGunsSwitch;
     int id5ChineseLanguage;
     float idSteeringPercentageReduction;
     int id4ShopEveryPlay;
+    int id4ShopType;
     int id4ShopMultiPurchase;
     int phScreenMode;
     int phTestScreenSingle;
