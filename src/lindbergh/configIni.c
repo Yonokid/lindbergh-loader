@@ -133,7 +133,7 @@ void createDefaultIni(const char *filePath)
     fprintf(file, "ID5_CHINESE_LANGUAGE = %s\n\n", defaults.id5ChineseLanguage ? "true" : "false");
     fprintf(file, "# Set the percentage of the steering wheel travel reduction\n");
     fprintf(file, "ID_STEERING_REDUCTION_PERCENTAGE = %.1f\n\n", defaults.idSteeringPercentageReduction);
-    fprintf(file, "# Set to true to open the customize shop after every ID4 (Japan) play instead of every third\n");
+    fprintf(file, "# Set to true to open the ID4 customize shop after every play instead of every third\n");
     fprintf(file, "ID4_SHOP_EVERY_PLAY = %s\n\n", defaults.id4ShopEveryPlay ? "true" : "false");
     fprintf(file, "# Set to true to stay in the ID4 customize shop after a purchase, to buy more than one item\n");
     fprintf(file, "ID4_SHOP_MULTI_PURCHASE = %s\n\n", defaults.id4ShopMultiPurchase ? "true" : "false");

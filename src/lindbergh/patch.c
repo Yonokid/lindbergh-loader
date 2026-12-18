@@ -779,6 +779,8 @@ int initPatch()
         break;
         case INITIALD_4_EXP_REVB:
         {
+            if (config->id4ShopEveryPlay)
+                patchMemoryFromString(0x082b4968, "9090"); // Customize shop after every play, not every third
             if (config->id4ShopMultiPurchase)
                 patchMemoryFromString(0x0829b659, "90e9"); // Keep shopping after a purchase
             if (config->showDebugMessages == 1)
@@ -859,6 +861,8 @@ int initPatch()
         break;
         case INITIALD_4_EXP_REVC:
         {
+            if (config->id4ShopEveryPlay)
+                patchMemoryFromString(0x082b4968, "9090"); // Customize shop after every play, not every third
             if (config->id4ShopMultiPurchase)
                 patchMemoryFromString(0x0829b709, "90e9"); // Keep shopping after a purchase
             if (config->showDebugMessages == 1)
@@ -940,6 +944,8 @@ int initPatch()
         break;
         case INITIALD_4_EXP_REVD:
         {
+            if (config->id4ShopEveryPlay)
+                patchMemoryFromString(0x082b6338, "9090"); // Customize shop after every play, not every third
             if (config->id4ShopMultiPurchase)
                 patchMemoryFromString(0x0829d0d9, "90e9"); // Keep shopping after a purchase
             if (config->showDebugMessages == 1)
