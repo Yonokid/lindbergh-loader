@@ -302,6 +302,8 @@ typedef struct
     int ramboGunsSwitch;
     int id5ChineseLanguage;
     float idSteeringPercentageReduction;
+    int id4ShopEveryPlay;
+    int id4ShopMultiPurchase;
     int phScreenMode;
     int phTestScreenSingle;
     int disableBuiltinFont;

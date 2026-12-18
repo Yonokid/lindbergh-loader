@@ -78,6 +78,8 @@ int amDongleUserInfoEx(int a, int b, char *_arcadeContext)
         case INITIALD_4_EXP_REVB:
         case INITIALD_4_EXP_REVC:
         case INITIALD_4_EXP_REVD:
+            memcpy(_arcadeContext, "SBNK", 4);
+            break;
         case INITIALD_5_JAP_REVA:
         case INITIALD_5_JAP_REVA_SERVERBOX:
             memcpy(_arcadeContext, "SBQZ", 4);
@@ -777,6 +779,8 @@ int initPatch()
         break;
         case INITIALD_4_EXP_REVB:
         {
+            if (config->id4ShopMultiPurchase)
+                patchMemoryFromString(0x0829b659, "90e9"); // Keep shopping after a purchase
             if (config->showDebugMessages == 1)
             {
                 setVariable(0x08d93b70, 2);                      // amBackupDebugLevel
@@ -845,6 +849,7 @@ int initPatch()
             if (getConfig()->emulateIDCardReader)
             {
                 patchMemoryFromString(0x0820716e, "48d479"); // RealCard --> FileCard
+                patchMemoryFromString(0x08207120, "80"); // Card object: room for cFileCardIF (see ID5 Rev A)
                 patchMemoryFromString((size_t)findStaticFnAddr("_ZN11cFileCardIF9emulationEv") + 0x21, "74");
                 detourFunction((size_t)findStaticFnAddr("_ZN11_sInterface10checkTrgOnENS_11PORT_NUMBEREm"), checkTrgOn);
                 idCardSize = 1824;
@@ -854,6 +859,8 @@ int initPatch()
         break;
         case INITIALD_4_EXP_REVC:
         {
+            if (config->id4ShopMultiPurchase)
+                patchMemoryFromString(0x0829b709, "90e9"); // Keep shopping after a purchase
             if (config->showDebugMessages == 1)
             {
                 setVariable(0x08d93b70, 2);                      // amBackupDebugLevel
@@ -923,6 +930,7 @@ int initPatch()
             if (getConfig()->emulateIDCardReader)
             {
                 patchMemoryFromString(0x0820722e, "c8d179"); // RealCard --> FileCard
+                patchMemoryFromString(0x082071e0, "80"); // Card object: room for cFileCardIF (see ID5 Rev A)
                 patchMemoryFromString((size_t)findStaticFnAddr("_ZN11cFileCardIF9emulationEv") + 0x21, "74");
                 detourFunction((size_t)findStaticFnAddr("_ZN11_sInterface10checkTrgOnENS_11PORT_NUMBEREm"), checkTrgOn);
                 idCardSize = 1824;
@@ -932,6 +940,8 @@ int initPatch()
         break;
         case INITIALD_4_EXP_REVD:
         {
+            if (config->id4ShopMultiPurchase)
+                patchMemoryFromString(0x0829d0d9, "90e9"); // Keep shopping after a purchase
             if (config->showDebugMessages == 1)
             {
                 setVariable(0x08d972d0, 2);                      // amBackupDebugLevel
@@ -1001,6 +1011,7 @@ int initPatch()
             if (getConfig()->emulateIDCardReader)
             {
                 patchMemoryFromString(0x082082e8, "88fa79"); // RealCard --> FileCard
+                patchMemoryFromString(0x0820829a, "80"); // Card object: room for cFileCardIF (see ID5 Rev A)
                 patchMemoryFromString((size_t)findStaticFnAddr("_ZN11cFileCardIF9emulationEv") + 0x21, "74");
                 detourFunction((size_t)findStaticFnAddr("_ZN11_sInterface10checkTrgOnENS_11PORT_NUMBEREm"), checkTrgOn);
                 idCardSize = 1824;
@@ -1010,6 +1021,10 @@ int initPatch()
         break;
         case INITIALD_4_REVA:
         {
+            if (config->id4ShopMultiPurchase)
+                patchMemoryFromString(0x08287d6d, "90e9"); // Keep shopping after a purchase
+            if (config->id4ShopEveryPlay)
+                patchMemoryFromString(0x08287590, "9090"); // Customize shop after every play, not every third
             if (config->showDebugMessages == 1)
             {
                 setVariable(0x08d71470, 2);                      // amBackupDebugLevel
@@ -1068,6 +1083,7 @@ int initPatch()
             if (getConfig()->emulateIDCardReader)
             {
                 patchMemoryFromString(0x081f1e27, "28c777"); // RealCard --> FileCard
+                patchMemoryFromString(0x081f1de0, "80"); // Card object: room for cFileCardIF (see ID5 Rev A)
                 patchMemoryFromString((size_t)findStaticFnAddr("_ZN11cFileCardIF9emulationEv") + 0x21, "74");
                 detourFunction((size_t)findStaticFnAddr("_ZN11_sInterface10checkTrgOnENS_11PORT_NUMBEREm"), checkTrgOn);
                 idCardSize = 1824;
@@ -1077,6 +1093,10 @@ int initPatch()
         break;
         case INITIALD_4_REVB:
         {
+            if (config->id4ShopMultiPurchase)
+                patchMemoryFromString(0x082880ad, "90e9"); // Keep shopping after a purchase
+            if (config->id4ShopEveryPlay)
+                patchMemoryFromString(0x082878d0, "9090"); // Customize shop after every play, not every third
             if (config->showDebugMessages == 1)
             {
                 setVariable(0x08d71750, 2);                      // amBackupDebugLevel
@@ -1134,6 +1154,7 @@ int initPatch()
             if (getConfig()->emulateIDCardReader)
             {
                 patchMemoryFromString(0x081f1f67, "e8c977"); // RealCard --> FileCard
+                patchMemoryFromString(0x081f1f20, "80"); // Card object: room for cFileCardIF (see ID5 Rev A)
                 patchMemoryFromString((size_t)findStaticFnAddr("_ZN11cFileCardIF9emulationEv") + 0x21, "74");
                 detourFunction((size_t)findStaticFnAddr("_ZN11_sInterface10checkTrgOnENS_11PORT_NUMBEREm"), checkTrgOn);
                 idCardSize = 1824;
@@ -1143,6 +1164,10 @@ int initPatch()
         break;
         case INITIALD_4_REVC:
         {
+            if (config->id4ShopMultiPurchase)
+                patchMemoryFromString(0x0828cf4d, "90e9"); // Keep shopping after a purchase
+            if (config->id4ShopEveryPlay)
+                patchMemoryFromString(0x0828c770, "9090"); // Customize shop after every play, not every third
             if (config->showDebugMessages == 1)
             {
                 setVariable(0x08d7c8f0, 2);                      // amBackupDebugLevel
@@ -1200,6 +1225,7 @@ int initPatch()
             if (getConfig()->emulateIDCardReader)
             {
                 patchMemoryFromString(0x081f27be, "485278"); // RealCard --> FileCard
+                patchMemoryFromString(0x081f2770, "80"); // Card object: room for cFileCardIF (see ID5 Rev A)
                 patchMemoryFromString((size_t)findStaticFnAddr("_ZN11cFileCardIF9emulationEv") + 0x21, "74");
                 detourFunction((size_t)findStaticFnAddr("_ZN11_sInterface10checkTrgOnENS_11PORT_NUMBEREm"), checkTrgOn);
                 idCardSize = 1824;
@@ -1209,6 +1235,10 @@ int initPatch()
         break;
         case INITIALD_4_REVD:
         {
+            if (config->id4ShopMultiPurchase)
+                patchMemoryFromString(0x0828a4cd, "90e9"); // Keep shopping after a purchase
+            if (config->id4ShopEveryPlay)
+                patchMemoryFromString(0x08289cf0, "9090"); // Customize shop after every play, not every third
             if (config->showDebugMessages == 1)
             {
                 setVariable(0x08d798b0, 2);                      // amBackupDebugLevel
@@ -1266,6 +1296,7 @@ int initPatch()
             if (getConfig()->emulateIDCardReader)
             {
                 patchMemoryFromString(0x081f2c2e, "e82878"); // RealCard --> FileCard
+                patchMemoryFromString(0x081f2be0, "80"); // Card object: room for cFileCardIF (see ID5 Rev A)
                 patchMemoryFromString((size_t)findStaticFnAddr("_ZN11cFileCardIF9emulationEv") + 0x21, "74");
                 detourFunction((size_t)findStaticFnAddr("_ZN11_sInterface10checkTrgOnENS_11PORT_NUMBEREm"), checkTrgOn);
                 idCardSize = 1824;
@@ -1275,6 +1306,10 @@ int initPatch()
         break;
         case INITIALD_4_REVG:
         {
+            if (config->id4ShopMultiPurchase)
+                patchMemoryFromString(0x082aef0f, "90e9"); // Keep shopping after a purchase
+            if (config->id4ShopEveryPlay)
+                patchMemoryFromString(0x082ad4cb, "9090"); // Customize shop after every play, not every third
             if (config->showDebugMessages == 1)
             {
                 setVariable(0x08dde130, 2);                      // amBackupDebugLevel
@@ -1333,6 +1368,7 @@ int initPatch()
             if (getConfig()->emulateIDCardReader)
             {
                 patchMemoryFromString(0x0820a911, "a8a07c"); // RealCard --> FileCard
+                patchMemoryFromString(0x0820a8c3, "80"); // Card object: room for cFileCardIF (see ID5 Rev A)
                 patchMemoryFromString(0x081909a3, "eb");     // Fixes crash in findCardFiles
                 patchMemoryFromString((size_t)findStaticFnAddr("_ZN11cFileCardIF9emulationEv") + 0x21, "74");
                 detourFunction((size_t)findStaticFnAddr("_ZN11_sInterface10checkTrgOnENS_11PORT_NUMBEREm"), checkTrgOn);
@@ -1453,6 +1489,7 @@ int initPatch()
             if (getConfig()->emulateIDCardReader)
             {
                 patchMemoryFromString(0x0828573a, "489c9b"); // RealCard --> FileCard
+                patchMemoryFromString(0x082856ec, "80"); // Card object: room for cFileCardIF (see ID5 Rev A)
                 patchMemoryFromString(0x081cf8c3, "eb");     // Fixes crash in findCardFiles
                 patchMemoryFromString((size_t)findStaticFnAddr("_ZN11cFileCardIF9emulationEv") + 0x21, "74");
                 detourFunction((size_t)findStaticFnAddr("_ZN11_sInterface10checkTrgOnENS_11PORT_NUMBEREm"), checkTrgOn);
@@ -1542,6 +1579,7 @@ int initPatch()
             if (getConfig()->emulateIDCardReader)
             {
                 patchMemoryFromString(0x082923ad, "48519e"); // RealCard --> FileCard 089e5144
+                patchMemoryFromString(0x0829235f, "80"); // Card object: room for cFileCardIF (see ID5 Rev A)
                 patchMemoryFromString(0x081d6ae3, "eb");     // Fixes crash in findCardFiles
                 patchMemoryFromString((size_t)findStaticFnAddr("_ZN11cFileCardIF9emulationEv") + 0x21, "74");
                 detourFunction((size_t)findStaticFnAddr("_ZN11_sInterface10checkTrgOnENS_11PORT_NUMBEREm"), checkTrgOn);
@@ -1642,6 +1680,7 @@ int initPatch()
             if (getConfig()->emulateIDCardReader)
             {
                 patchMemoryFromString(0x0829254d, "88539e"); // RealCard --> FileCard 089e5144
+                patchMemoryFromString(0x082924ff, "80"); // Card object: room for cFileCardIF (see ID5 Rev A)
                 patchMemoryFromString(0x081d6c83, "eb");     // Fixes crash in findCardFiles
                 patchMemoryFromString((size_t)findStaticFnAddr("_ZN11cFileCardIF9emulationEv") + 0x21, "74");
                 detourFunction((size_t)findStaticFnAddr("_ZN11_sInterface10checkTrgOnENS_11PORT_NUMBEREm"), checkTrgOn);
@@ -1893,6 +1932,7 @@ int initPatch()
             if (getConfig()->emulateIDCardReader)
             {
                 patchMemoryFromString(0x0828575a, "a8a5"); // RealCard --> FileCard 089e5144
+                patchMemoryFromString(0x0828570c, "80"); // Card object: room for cFileCardIF (see ID5 Rev A)
                 patchMemoryFromString(0x081cf903, "eb");   // Fixes crash in findCardFiles
                 patchMemoryFromString((size_t)findStaticFnAddr("_ZN11cFileCardIF9emulationEv") + 0x21, "74");
                 detourFunction((size_t)findStaticFnAddr("_ZN11_sInterface10checkTrgOnENS_11PORT_NUMBEREm"), checkTrgOn);

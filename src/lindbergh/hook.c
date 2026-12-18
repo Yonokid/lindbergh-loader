@@ -441,6 +441,67 @@ void __attribute__((constructor)) hook_init()
  * directories based on the game ID.
  * @param dirname The name of the directory to open.
  */
+/// Whether ID card files of this game live in ID_CARDFOLDER.
+static bool idCardFolderUsed(void)
+{
+    return strcmp(getConfig()->idCardFolder, "") != 0 &&
+           (gGrp == GROUP_ID5 || gGrp == GROUP_ID4_EXP || gGrp == GROUP_ID4_JAP);
+}
+
+static bool isIdCardName(const char *name)
+{
+    return strncmp(name, "InidCrd", 7) == 0 || strncmp(name, "InidCard", 8) == 0;
+}
+
+/// The path of the game's card file `name` in ID_CARDFOLDER: the folder is shared by every
+/// version, so the game ID goes before the extension (InidCrd000.crd -> InidCrd000_SBQZ.crd).
+static void idCardPath(const char *name, char *out, size_t size)
+{
+    const char *folder = getConfig()->idCardFolder;
+    const char *sep = folder[strlen(folder) - 1] == '/' ? "" : "/";
+    const char *ext = strrchr(name, '.');
+    int baseLen = ext ? (int)(ext - name) : (int)strlen(name);
+    snprintf(out, size, "%s%s%.*s_%s%s", folder, sep, baseLen, name, getConfig()->gameID, ext ? ext : "");
+}
+
+/// The card folder while the game lists it, to show it only its own cards.
+static DIR *idCardDir;
+
+/**
+ * Hook for readdir: in the card folder, lists this game's card files under the names the
+ * game knows (without the game ID) and hides other versions' cards.
+ */
+struct dirent *readdir(DIR *dirp)
+{
+    struct dirent *(*_readdir)(DIR *dirp) = dlsym(RTLD_NEXT, "readdir");
+    struct dirent *entry;
+    while ((entry = _readdir(dirp)) != NULL)
+    {
+        if (dirp != idCardDir || !isIdCardName(entry->d_name))
+            return entry;
+
+        char suffix[16];
+        snprintf(suffix, sizeof(suffix), "_%s", getConfig()->gameID);
+        char *ext = strrchr(entry->d_name, '.');
+        char *end = ext ? ext : entry->d_name + strlen(entry->d_name);
+        size_t suffixLen = strlen(suffix);
+        if ((size_t)(end - entry->d_name) > suffixLen && strncmp(end - suffixLen, suffix, suffixLen) == 0)
+        {
+            memmove(end - suffixLen, end, strlen(end) + 1);
+            return entry;
+        }
+    }
+    return NULL;
+}
+
+int closedir(DIR *dirp)
+{
+    int (*_closedir)(DIR *dirp) = dlsym(RTLD_NEXT, "closedir");
+    if (dirp == idCardDir)
+        idCardDir = NULL;
+    return _closedir(dirp);
+}
+
 DIR *opendir(const char *dirname)
 {
     DIR *(*_opendir)(const char *dirname) = dlsym(RTLD_NEXT, "opendir");
@@ -450,18 +511,10 @@ DIR *opendir(const char *dirname)
         return _opendir(dirname + 1);
     }
 
-    if (strcmp(getConfig()->idCardFolder, "") != 0 && strcmp(dirname, ".") == 0)
+    if (idCardFolderUsed() && strcmp(dirname, ".") == 0)
     {
-        if (gGrp == GROUP_ID5 || gGrp == GROUP_ID4_EXP || gGrp == GROUP_ID4_JAP)
-        {
-            char *newDirName = getConfig()->idCardFolder;
-            char lastChar = newDirName[strlen(newDirName) - 1];
-            if (lastChar == '/')
-            {
-                newDirName[strlen(newDirName) - 1] = '\0';
-            }
-            return _opendir(newDirName);
-        }
+        idCardDir = _opendir(getConfig()->idCardFolder);
+        return idCardDir;
     }
 
     // Fix for Outrun high scores
@@ -819,26 +872,11 @@ FILE *fopen(const char *restrict pathname, const char *restrict mode)
         return fopen(pathname + 1, mode);
     }
 
-    if (strcmp(getConfig()->idCardFolder, "") != 0)
+    if (idCardFolderUsed() && isIdCardName(pathname))
     {
-        if (gGrp == GROUP_ID5 || gGrp == GROUP_ID4_EXP || gGrp == GROUP_ID4_JAP)
-        {
-            if (strncmp(pathname, "InidCrd", 7) == 0 || strncmp(pathname, "InidCard", 8) == 0)
-            {
-                char *fmt = "%s%s";
-                char newPathname[MAX_PATH_LENGTH];
-                int newPathnameLen = strlen(getConfig()->idCardFolder) + strlen(pathname) + 1;
-                char lastChar = getConfig()->idCardFolder[strlen(getConfig()->idCardFolder) - 1];
-                if (lastChar != '/')
-                {
-                    fmt = "%s/%s";
-                    newPathnameLen++;
-                }
-
-                snprintf(newPathname, newPathnameLen, fmt, getConfig()->idCardFolder, pathname);
-                return fopen(newPathname, mode);
-            }
-        }
+        char newPathname[MAX_PATH_LENGTH];
+        idCardPath(pathname, newPathname, sizeof(newPathname));
+        return _fopen(newPathname, mode);
     }
 
     if (gId == PRIMEVAL_HUNT)

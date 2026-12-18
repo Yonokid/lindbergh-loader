@@ -142,6 +142,8 @@ void setDefaultValues(EmulatorConfig *cfg)
     cfg->ramboGunsSwitch = 0;
     cfg->id5ChineseLanguage = 0;
     cfg->idSteeringPercentageReduction = 0.0f;
+    cfg->id4ShopEveryPlay = 0;
+    cfg->id4ShopMultiPurchase = 0;
     cfg->lgjRenderWithMesa = 1;
     cfg->gameTitle = "Unknown game";
     cfg->gameID = "XXXX";
@@ -398,6 +400,8 @@ void applyIniConfig(EmulatorConfig *config, const IniConfig *ini)
     config->ramboGunsSwitch = getInt(ini, "GameSpecific", "RAMBO_GUNS_SWITCH", config->ramboGunsSwitch);
     config->id5ChineseLanguage = getInt(ini, "GameSpecific", "ID5_CHINESE_LANGUAGE", config->id5ChineseLanguage);
     config->idSteeringPercentageReduction = getFloat(ini, "GameSpecific", "ID_STEERING_REDUCTION_PERCENTAGE", config->idSteeringPercentageReduction);
+    config->id4ShopEveryPlay = getInt(ini, "GameSpecific", "ID4_SHOP_EVERY_PLAY", config->id4ShopEveryPlay);
+    config->id4ShopMultiPurchase = getInt(ini, "GameSpecific", "ID4_SHOP_MULTI_PURCHASE", config->id4ShopMultiPurchase);
 
     // [CrossHairs]
     config->enableCrosshairs = getInt(ini, "CrossHairs", "ENABLE_CROSSHAIRS", config->enableCrosshairs);

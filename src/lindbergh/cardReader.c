@@ -358,22 +358,24 @@ bool idCardFileExists(const char *folderPath, long expectedSize, bool twoDigits)
         }
     }
 
-    char fileName[20];
+    char fileName[32];
     char currentFullPath[1024];
     char *fmt;
     int maxCards = 999;
-    char *cardFilename = "InidCrd%03d.crd";
+    // In the card folder, the game ID follows the number (see idCardPath in hook.c).
+    bool inFolder = folderPath != NULL && strlen(folderPath) > 0;
+    char *cardFilename = inFolder ? "InidCrd%03d_%s.crd" : "InidCrd%03d.crd";
 
     if (twoDigits)
     {
         maxCards = 99;
-        cardFilename = "InidCard%02d.crd";
+        cardFilename = inFolder ? "InidCard%02d_%s.crd" : "InidCard%02d.crd";
     }
 
     for (int i = 0; i <= maxCards; ++i)
     {
         fmt = "%s%s";
-        sprintf(fileName, cardFilename, i);
+        snprintf(fileName, sizeof(fileName), cardFilename, i, getConfig()->gameID);
         if (folderPath != NULL && strlen(folderPath) > 0)
         {
             char lastChar = folderPath[strlen(folderPath) - 1];
