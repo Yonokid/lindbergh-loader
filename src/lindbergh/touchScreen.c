@@ -15,6 +15,7 @@ uint16_t coordX;
 uint16_t coordY;
 extern int phX, phY, phW, phH;
 extern int phX2, phY2, phW2, phH2;
+extern uint32_t gId;
 extern void *customCursor;
 extern void *touchCursor;
 extern bool phShowCursorInGame;
@@ -227,8 +228,10 @@ void handleMahjongTouch(const SDL_Event *e, int drawableW, int drawableH)
         float normalizedX = (mj4MouseX - viewportX) / (float)viewportW;
         float normalizedY = (mj4MouseY - viewportY) / (float)viewportH;
 
-        mj4MouseX = normalizedX * 1024.0f;
-        mj4MouseY = normalizedY * 768.0f;
+        // Some AxA dumps decode raw touch coordinates as 12 bit values (divisor 4095 stored at 0x084e3fe4) instead of screen pixels
+        bool raw12 = gId == QUIZ_AXA && *(volatile float *)0x084e3fe4 == 4095.0f;
+        mj4MouseX = normalizedX * (raw12 ? 4095.0f : 1024.0f);
+        mj4MouseY = normalizedY * (raw12 ? 4095.0f : 768.0f);
     }
     mj4BuildResponsePacket(0x54, mj4MouseX, mj4MouseY, mj4MousePressed);
 }
