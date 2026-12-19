@@ -38,9 +38,42 @@ int dns_hook_push(const char *from_src, const char *to_src)
     return 1;
 }
 
+// AxA reads its own /etc/resolv.conf (faked by the loader), so the game's gethostbyname_r cannot
+// resolve a hostname in [dns] default. Resolve it here and hand the game the address.
+static const char *resolve_default_host(const char *configured, char *out, size_t out_size)
+{
+    char host[MAX_DNS_LENGTH];
+    strncpy(host, configured, sizeof(host) - 1);
+    host[sizeof(host) - 1] = '\0';
+    char *port = strchr(host, ':');
+    if (port != NULL)
+        *port = '\0';
+
+    struct in_addr addr;
+    if (inet_pton(AF_INET, host, &addr) == 1)
+        return configured;
+
+    struct addrinfo hints;
+    memset(&hints, 0, sizeof(hints));
+    hints.ai_family = AF_INET;
+    hints.ai_socktype = SOCK_STREAM;
+    struct addrinfo *res = NULL;
+    if (getaddrinfo(host, NULL, &hints, &res) != 0 || res == NULL)
+    {
+        fprintf(stderr, "dns: could not resolve %s\n", host);
+        return configured;
+    }
+    inet_ntop(AF_INET, &((struct sockaddr_in *)res->ai_addr)->sin_addr, out, out_size);
+    freeaddrinfo(res);
+    return out;
+}
+
 void dns_entry_init()
 {
     int ret = 0;
+    char resolved[MAX_DNS_LENGTH];
+    const char *default_addr = resolve_default_host(getConfig()->dns_default, resolved, sizeof(resolved));
+
     ret = dns_hook_push("tenporouter.loc", getConfig()->dns_router);
     if (ret == -1)
         return;
@@ -49,19 +82,19 @@ void dns_entry_init()
     if (ret == -1)
         return;
 
-    ret = dns_hook_push("naominet.jp", getConfig()->dns_default);
+    ret = dns_hook_push("naominet.jp", default_addr);
     if (ret == -1)
         return;
 
-    ret = dns_hook_push("sc.naominet.jp", getConfig()->dns_default);
+    ret = dns_hook_push("sc.naominet.jp", default_addr);
     if (ret == -1)
         return;
 
-    ret = dns_hook_push("ib.naominet.jp", getConfig()->dns_default);
+    ret = dns_hook_push("ib.naominet.jp", default_addr);
     if (ret == -1)
         return;
 
-    ret = dns_hook_push("pb.naominet.jp", getConfig()->dns_default);
+    ret = dns_hook_push("pb.naominet.jp", default_addr);
     if (ret == -1)
         return;
 }
