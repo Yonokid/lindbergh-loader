@@ -22,6 +22,7 @@
 #include "cardReader.h"
 #include "baseBoard.h"
 #include "config.h"
+#include "axaCardReader.h"
 #include "driveBoard.h"
 #include "eeprom.h"
 #include "evdevInput.h"
@@ -1239,6 +1240,9 @@ size_t fread(void *buf, size_t size, size_t count, FILE *stream)
 {
     size_t (*_fread)(void *buf, size_t size, size_t count, FILE *stream) = dlsym(RTLD_NEXT, "fread");
 
+    if (fd == hooks[SERIAL0] && gId == QUIZ_AXA)
+        return axaCardReaderRead(buf, count);
+
     if (stream == fileHooks[PCI_CARD_1F0])
     {
         memcpy(buf, pci_1f0, size * count);
@@ -1432,6 +1436,9 @@ int ioctl(int fd, unsigned long int request, ...)
     if (fd == hooks[BASEBOARD])
     {
         return baseboardIoctl(fd, request, argp);
+    if (fd == hooks[SERIAL0] && gId == QUIZ_AXA)
+        return axaCardReaderWrite(buf, count);
+
     }
 
     if (fd == hooks[SERIAL0] || fd == hooks[SERIAL1])
