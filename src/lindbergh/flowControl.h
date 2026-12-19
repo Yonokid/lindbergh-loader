@@ -9,6 +9,7 @@ void replaceCallAtAddress(size_t address, void *function);
 void stubReturn();
 int stubRetZero();
 int stubRetOne();
+int stubRetTwo();
 int stubRetThree();
 int stubRetMinusOne();
 char stubRetZeroChar();

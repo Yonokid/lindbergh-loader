@@ -234,6 +234,34 @@ void _putConsoleSeparate(char *separator, char *str)
     putchar('\n');
 }
 
+// Answer x Answer: NetMgr_SendCommandRecv(int cmd, void *data). There is no match server, so the party join
+// (cmd 0x3f, data is the PARTYJOIN_DATA at CGame+0x3d6cc) is answered here with a party of the player and
+// three empty slots. SetPartyRival turns empty slots into CPUs and the game runs its own versus CPU path.
+static int axaSendCommandRecv(int cmd, void *data)
+{
+    if (cmd == 0x3f && data != NULL)
+    {
+        uint8_t *game = (uint8_t *)data - 0x3d6cc;
+        *(int *)(game + 0x3d750) = 1; // join answered
+        *(int *)(game + 0x3d754) = 1; // party id
+        *(int *)(game + 0x3d758) = 0; // own slot
+        for (int i = 0; i < 4; i++)
+        {
+            *(int *)(game + 0x3d75c + i * 4) = i == 0 ? 0 : 0xffff; // member id, 0xffff = empty
+            *(int *)(game + 0x3d76c + i * 4) = i == 0 ? 0 : 0xff;
+        }
+        // PARTYMATCH_DATA of battle 0: party id, match type, own slot, rival slot, status (2 = rival is CPU)
+        int match[6] = {1, 0, 0, 1, 2, 0};
+        memcpy(game + 0x3d78c, match, sizeof(match));
+        *(int *)(game + 0x3d7ec) = 1; // party result received
+        return 0;
+    }
+    void *netMgr = *(void **)0x0885458c;
+    if (netMgr == NULL)
+        return -1;
+    return ((int (*)(void *, int, void *))0x0809e3f8)(*(void **)((uint8_t *)netMgr + 0x140), cmd, data);
+}
+
 static void overrideSubnet(uintptr_t addr)
 {
     int count;
@@ -2686,6 +2714,14 @@ int initPatch()
             detourFunction(0x082B2866, stubRetZero);
             detourFunction(0x08484e4a, stubRetZero); // error log
             detourFunction(0x0831f450, stubRetZero);
+            detourFunction(0x0842a925, stubRetZero); // dhcpcd status for eth0, 0 makes the ALL.Net check use the static address
+            detourFunction(0x08322168, stubRetTwo); // CALLNetEcho::GetStatus, the traceroute to the router never completes without a real tenpo network
+            detourFunction(0x081272d6, stubRetZero); // network request timeout check, without a working match server the join never answers and the game enters its network down sequence
+            detourFunction(0x0818da20, stubRetOne); // party session open check, the battle session never opens without a battle server
+            detourFunction(0x0818e1da, stubRetTwo); // party request pending check, report the (never answered) join request as finished so the match starts against the COM
+            detourFunction(0x0818f53a, stubRetOne);  // session update poll, report it as finished
+            detourFunction(0x08090d08, stubRetOne);  // all party slots filled
+            detourFunction(0x082bdb6c, axaSendCommandRecv); // NetMgr_SendCommandRecv, answer the party join locally with CPU rivals
 
             // patchMemoryFromString(0x08326098, "9090909090");
 

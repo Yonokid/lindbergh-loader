@@ -116,6 +116,11 @@ int stubRetZero()
     return 0;
 }
 
+int stubRetTwo()
+{
+    return 2;
+}
+
 void stubReturn()
 {
     return;

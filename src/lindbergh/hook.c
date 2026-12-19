@@ -10,6 +10,8 @@
 #include <link.h>
 #include <math.h>
 #include <net/if.h>
+#include <net/if_arp.h>
+#include <arpa/inet.h>
 #include <signal.h>
 #include <SDL3/SDL.h>
 #include <sys/stat.h>
@@ -20,9 +22,9 @@
 #include <unistd.h>
 
 #include "cardReader.h"
+#include "axaCardReader.h"
 #include "baseBoard.h"
 #include "config.h"
-#include "axaCardReader.h"
 #include "driveBoard.h"
 #include "eeprom.h"
 #include "evdevInput.h"
@@ -56,6 +58,8 @@ int fontTGAidx = 0;
 int logoTGAidx = 0;
 
 uint32_t elf_crc = 0;
+
+#define AXA_FAKE_IP "192.168.41.10" // eth0 address AxA sees, must be on 192.168.41.x
 
 uint32_t gId = 0;
 int gGrp = -1;
@@ -634,6 +638,23 @@ int __xstat64(int ver, const char *path, struct stat64 *stat_buf)
     return ___xstat64(ver, path, stat_buf);
 }
 
+#define AXA_SPOOL_DIR "/var/spool/q2serv_master"
+
+/**
+ * @brief AxA's satellite scripts keep state in /var/spool/q2serv_master, which a normal user cannot create.
+ * Replace that prefix with $AXA_SPOOL/q2serv_master (default /tmp/axa-spool) in a path or command line.
+ */
+static const char *axaSpool(const char *text, char *buf, size_t size)
+{
+    const char *hit = (gId == QUIZ_AXA && text != NULL) ? strstr(text, AXA_SPOOL_DIR) : NULL;
+    if (hit == NULL)
+        return text;
+    const char *dir = getenv("AXA_SPOOL");
+    snprintf(buf, size, "%.*s%s/q2serv_master%s", (int)(hit - text), text, dir ? dir : "/tmp/axa-spool",
+             hit + strlen(AXA_SPOOL_DIR));
+    return buf;
+}
+
 /**
  * @brief Hook for the open function.
  *
@@ -649,6 +670,8 @@ int open(const char *pathname, int flags, ...)
     va_end(args);
 
     int (*_open)(const char *pathname, int flags, ...) = dlsym(RTLD_NEXT, "open");
+    char spoolPath[512];
+    pathname = axaSpool(pathname, spoolPath, sizeof(spoolPath));
 
     if (strcmp(pathname, "/dev/lbb") == 0)
     {
@@ -755,10 +778,25 @@ int open64(const char *pathname, int flags, ...)
 FILE *fopen(const char *restrict pathname, const char *restrict mode)
 {
     FILE *(*_fopen)(const char *restrict pathname, const char *restrict mode) = dlsym(RTLD_NEXT, "fopen");
+    char spoolPath[512];
+    pathname = axaSpool(pathname, spoolPath, sizeof(spoolPath));
 
     if (strcmp(pathname, "/proc/net/route") == 0)
     {
+        if (gId == QUIZ_AXA)
+        {
+            static char route[] = "Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT\n"
+                                  "eth0\t00000000\tFE29A8C0\t0003\t0\t0\t0\t00000000\t0\t0\t0\n"
+                                  "eth0\t0029A8C0\t00000000\t0001\t0\t0\t0\t00FFFFFF\t0\t0\t0\n";
+            return fmemopen(route, strlen(route), "r"); // mode must be plain "r", the game asks for "rt"
+        }
         return NULL;
+    }
+
+    if (gId == QUIZ_AXA && strcmp(pathname, "/etc/resolv.conf") == 0)
+    {
+        static char resolv[] = "nameserver 192.168.41.254\n";
+        return fmemopen(resolv, strlen(resolv), "r");
     }
 
     if (strcmp(pathname, "/root/lindbergrc") == 0)
@@ -962,6 +1000,8 @@ FILE *fopen(const char *restrict pathname, const char *restrict mode)
 FILE *fopen64(const char *pathname, const char *mode)
 {
     FILE *(*_fopen64)(const char *restrict pathname, const char *restrict mode) = dlsym(RTLD_NEXT, "fopen64");
+    char spoolPath[512];
+    pathname = axaSpool(pathname, spoolPath, sizeof(spoolPath));
 
     if (strcmp(pathname, "/proc/sys/kernel/osrelease") == 0)
     {
@@ -1200,6 +1240,9 @@ ssize_t read(int fd, void *buf, size_t count)
         return driveboardRead(fd, buf, count);
     }
 
+    if (fd == hooks[SERIAL0] && gId == QUIZ_AXA)
+        return axaCardReaderRead(buf, count);
+
     if ((fd == hooks[SERIAL0] || fd == hooks[SERIAL1]) && getConfig()->emulateHW210CardReader)
     {
         return cardReaderRead(fd, buf, count);
@@ -1239,9 +1282,6 @@ ssize_t read(int fd, void *buf, size_t count)
 size_t fread(void *buf, size_t size, size_t count, FILE *stream)
 {
     size_t (*_fread)(void *buf, size_t size, size_t count, FILE *stream) = dlsym(RTLD_NEXT, "fread");
-
-    if (fd == hooks[SERIAL0] && gId == QUIZ_AXA)
-        return axaCardReaderRead(buf, count);
 
     if (stream == fileHooks[PCI_CARD_1F0])
     {
@@ -1396,6 +1436,9 @@ ssize_t write(int fd, const void *buf, size_t count)
             return driveboardWrite(fd, buf, count);
     }
 
+    if (fd == hooks[SERIAL0] && gId == QUIZ_AXA)
+        return axaCardReaderWrite(buf, count);
+
     if (fd == hooks[SERIAL1] && (gGrp == GROUP_MJ4 || gId == QUIZ_AXA || gId == QUIZ_AXA_LIVE))
     {
         return mj4WriteTouchPacket(buf, count);
@@ -1436,9 +1479,6 @@ int ioctl(int fd, unsigned long int request, ...)
     if (fd == hooks[BASEBOARD])
     {
         return baseboardIoctl(fd, request, argp);
-    if (fd == hooks[SERIAL0] && gId == QUIZ_AXA)
-        return axaCardReaderWrite(buf, count);
-
     }
 
     if (fd == hooks[SERIAL0] || fd == hooks[SERIAL1])
@@ -1449,6 +1489,31 @@ int ioctl(int fd, unsigned long int request, ...)
             memcpy(argp, &d, sizeof(uint8_t));
         }
         return 0;
+    }
+
+    // AxA's ALL.Net auth only runs on Sega's 192.168.41.x tenpo network, so fake an eth0 on it
+    if (gId == QUIZ_AXA && argp != NULL && strcmp(((struct ifreq *)argp)->ifr_name, "eth0") == 0)
+    {
+        struct ifreq *ifr = (struct ifreq *)argp;
+        struct sockaddr_in *sin = (struct sockaddr_in *)&ifr->ifr_addr;
+        switch (request)
+        {
+            case SIOCGIFFLAGS:
+                ifr->ifr_flags = IFF_UP | IFF_RUNNING | IFF_BROADCAST | IFF_MULTICAST;
+                return 0;
+            case SIOCGIFADDR:
+            case SIOCGIFNETMASK:
+            case SIOCGIFBRDADDR:
+                sin->sin_family = AF_INET;
+                sin->sin_addr.s_addr = request == SIOCGIFADDR ? inet_addr(AXA_FAKE_IP)
+                                       : request == SIOCGIFNETMASK ? inet_addr("255.255.255.0")
+                                                                   : inet_addr("192.168.41.255");
+                return 0;
+            case SIOCGIFHWADDR:
+                ifr->ifr_hwaddr.sa_family = ARPHRD_ETHER;
+                memcpy(ifr->ifr_hwaddr.sa_data, "\x00\x04\x23\x29\x41\x0a", 6);
+                return 0;
+        }
     }
 
     // Replace "eth0" with your interface name set in the config file.
@@ -1603,6 +1668,62 @@ int select(int nfds, fd_set *restrict readfds, fd_set *restrict writefds, fd_set
 }
 
 /**
+ * @brief Points AxA's network test commands (wget and ping on the real ALL.Net hosts) at the configured server.
+ * @param command The command the game wants to run.
+ * @param buf Buffer used to build the replacement command.
+ * @return The command to run, either the original or the one in buf.
+ */
+static const char *axaNetworkCommand(const char *command, char *buf, size_t size)
+{
+    if (gId == QUIZ_AXA && getenv("AXA_CMD_LOG"))
+        fprintf(stderr, "AXACMD %s\n", command);
+    if (gId != QUIZ_AXA || !getConfig()->enableNetworkPatches)
+        return command;
+
+    char host[256];
+    strncpy(host, getConfig()->dns_default, sizeof(host) - 1);
+    host[sizeof(host) - 1] = '\0';
+    char *port = strchr(host, ':'); // dns default may be host:port, ping only takes the host
+    if (port != NULL)
+        *port = '\0';
+
+    if (strcmp(command, "/usr/bin/wget -O /dev/null -q http://naominet.jp/") == 0 ||
+        strcmp(command, "/usr/bin/wget -O /dev/null -q http://key.anan.naominet.jp/") == 0)
+        snprintf(buf, size, "/usr/bin/wget -O /dev/null -q http://%s/", getConfig()->dns_default);
+    else if (strcmp(command, "/bin/ping -c 3 -q pb.naominet.jp") == 0)
+        snprintf(buf, size, "/bin/ping -c 3 -q %s", host);
+    else
+        return axaSpool(command, buf, size);
+    return buf;
+}
+
+/**
+ * @brief AxA compresses its ALL.Net PowerOn request with zlib 1.1.4 inside a fixed 0x4b000 byte pool.
+ * Current zlib needs more than that for deflateInit's default memLevel and returns Z_MEM_ERROR, which
+ * fails the auth before any request is sent. A smaller memLevel fits and still gives a valid stream.
+ */
+int deflateInit_(void *strm, int level, const char *version, int stream_size)
+{
+    int (*_deflateInit2_)(void *, int, int, int, int, int, const char *, int) = dlsym(RTLD_NEXT, "deflateInit2_");
+    int (*_deflateInit_)(void *, int, const char *, int) = dlsym(RTLD_NEXT, "deflateInit_");
+
+    if (gId == QUIZ_AXA)
+        return _deflateInit2_(strm, level, 8, 15, 4, 0, version, stream_size); // Z_DEFLATED, 15 bit window, memLevel 4
+
+    return _deflateInit_(strm, level, version, stream_size);
+}
+
+/**
+ * @brief Hook for the popen function, only used to redirect AxA's network test commands.
+ */
+FILE *popen(const char *command, const char *type)
+{
+    FILE *(*_popen)(const char *command, const char *type) = dlsym(RTLD_NEXT, "popen");
+    char netCommand[512];
+    return _popen(axaNetworkCommand(command, netCommand, sizeof(netCommand)), type);
+}
+
+/**
  * @brief Hook for the system function.
  *
  * This function intercepts calls to system and redirects them to different
@@ -1651,6 +1772,9 @@ int system(const char *command)
 
     if (strcmp(command, "touch /tmp/segaboot/test") == 0)
         command = "touch tmp/segaboot/test";
+
+    char netCommand[512];
+    command = axaNetworkCommand(command, netCommand, sizeof(netCommand));
 
     return _system(command);
 }

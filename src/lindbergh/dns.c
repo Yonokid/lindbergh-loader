@@ -60,6 +60,10 @@ void dns_entry_init()
     ret = dns_hook_push("ib.naominet.jp", getConfig()->dns_default);
     if (ret == -1)
         return;
+
+    ret = dns_hook_push("pb.naominet.jp", getConfig()->dns_default);
+    if (ret == -1)
+        return;
 }
 
 bool match_domain(const char *target, const char *pattern)

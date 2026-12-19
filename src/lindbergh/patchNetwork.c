@@ -194,7 +194,7 @@ char *strstr(const char *haystack, const char *needle)
 {
     char *(*_strstr)(const char *__haystack, const char *__needle) = dlsym(RTLD_NEXT, "strstr");
 
-    if (strcmp(needle, "eth0") == 0 && getConfig()->enableNetworkPatches && strcmp(getConfig()->nicName, "") != 0)
+    if (gId != QUIZ_AXA && strcmp(needle, "eth0") == 0 && getConfig()->enableNetworkPatches && strcmp(getConfig()->nicName, "") != 0)
     {
         return _strstr(haystack, getConfig()->nicName);
     }
