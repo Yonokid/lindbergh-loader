@@ -1452,6 +1452,55 @@ ssize_t write(int fd, const void *buf, size_t count)
     return _write(fd, buf, count);
 }
 
+// Answer x Answer streams through CRI's ALSND layer, which keeps its own "playing" flag and never restarts an
+// OpenAL source. OpenAL stops a streaming source once every queued buffer has played (any frame hitch, such as
+// loading a match, is enough), after which that port stays silent for good. Restart a source when buffers are
+// queued onto it while it is stopped, unless the game stopped it itself.
+#define AL_SOURCE_STATE 0x1010
+#define AL_STOPPED 0x1014
+#define AXA_AL_SOURCES 256
+static unsigned char axaStoppedByGame[AXA_AL_SOURCES];
+
+void alSourceStop(unsigned int source)
+{
+    void (*_alSourceStop)(unsigned int) = dlsym(RTLD_NEXT, "alSourceStop");
+    if (source < AXA_AL_SOURCES)
+        axaStoppedByGame[source] = 1;
+    _alSourceStop(source);
+}
+
+void alSourcePlay(unsigned int source)
+{
+    void (*_alSourcePlay)(unsigned int) = dlsym(RTLD_NEXT, "alSourcePlay");
+    if (source < AXA_AL_SOURCES)
+        axaStoppedByGame[source] = 0;
+    _alSourcePlay(source);
+}
+
+void alSourcePlayv(int n, const unsigned int *sources)
+{
+    void (*_alSourcePlayv)(int, const unsigned int *) = dlsym(RTLD_NEXT, "alSourcePlayv");
+    for (int i = 0; i < n; i++)
+        if (sources[i] < AXA_AL_SOURCES)
+            axaStoppedByGame[sources[i]] = 0;
+    _alSourcePlayv(n, sources);
+}
+
+void alSourceQueueBuffers(unsigned int source, int n, const unsigned int *buffers)
+{
+    void (*_alSourceQueueBuffers)(unsigned int, int, const unsigned int *) = dlsym(RTLD_NEXT, "alSourceQueueBuffers");
+    _alSourceQueueBuffers(source, n, buffers);
+
+    if (gId != QUIZ_AXA || source >= AXA_AL_SOURCES || axaStoppedByGame[source])
+        return;
+
+    void (*_alGetSourcei)(unsigned int, int, int *) = dlsym(RTLD_NEXT, "alGetSourcei");
+    int state = 0;
+    _alGetSourcei(source, AL_SOURCE_STATE, &state);
+    if (state == AL_STOPPED)
+        alSourcePlay(source);
+}
+
 /**
  * @brief Hook for the ioctl function.
  *
